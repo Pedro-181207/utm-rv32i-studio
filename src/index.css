@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg-app: #0B0E14;
+  --bg-surface: #111621;
+  --bg-elevated: #161C29;
+  --bg-editor: #0D1119;
+  --bg-hover: #1D2536;
+  --border-subtle: #232B3A;
+  --border-strong: #323E54;
+  --text-primary: #E6ECF5;
+  --text-secondary: #95A3B8;
+  --text-muted: #5F6D82;
+
+  --accent: #F59E0B;
+  --accent-hover: #FBBF24;
+  --accent-fg: #0B0E14;
+  --signal-ok: #10B981;
+  --signal-fwd: #06B6D4;
+  --signal-stall: #EAB308;
+  --signal-flush: #EF4444;
+  --signal-wire-idle: #2E3A4E;
+
+  --syn-kw: #F59E0B;
+  --syn-ins: #38BDF8;
+  --syn-reg: #34D399;
+  --syn-num: #FBBF24;
+  --syn-lbl: #E2E8F0;
+  --syn-com: #64748B;
+  --syn-str: #22D3EE;
+}
+
+[data-theme="light"] {
+  --bg-app: #F6F7F9;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #EEF1F5;
+  --bg-editor: #FAFBFD;
+  --bg-hover: #E2E7EF;
+  --border-subtle: #D5DCE6;
+  --border-strong: #B4C0D0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --accent: #D97706;
+  --accent-hover: #B45309;
+  --accent-fg: #FFFFFF;
+  --signal-ok: #059669;
+  --signal-fwd: #0284C7;
+  --signal-stall: #CA8A04;
+  --signal-flush: #DC2626;
+  --signal-wire-idle: #CBD5E1;
+
+  --syn-kw: #B45309;
+  --syn-ins: #0369A1;
+  --syn-reg: #047857;
+  --syn-num: #9A3412;
+  --syn-lbl: #1E293B;
+  --syn-com: #64748B;
+  --syn-str: #0E7490;
+}
+
+[data-theme="christmas"] {
+  --bg-app: #07120E;
+  --bg-surface: #0C1B15;
+  --bg-elevated: #12261E;
+  --bg-editor: #081510;
+  --bg-hover: #193328;
+  --border-subtle: #1F3E31;
+  --border-strong: #2E5A47;
+  --text-primary: #ECFDF5;
+  --text-secondary: #A7C4B8;
+  --text-muted: #6C8E80;
+
+  --accent: #EAB308;
+  --accent-hover: #FACC15;
+  --accent-fg: #07120E;
+  --signal-ok: #22C55E;
+  --signal-fwd: #38BDF8;
+  --signal-stall: #F59E0B;
+  --signal-flush: #DC2626;
+  --signal-wire-idle: #244537;
+
+  --syn-kw: #F87171;
+  --syn-ins: #FACC15;
+  --syn-reg: #4ADE80;
+  --syn-num: #FDE047;
+  --syn-lbl: #FEF3C7;
+  --syn-com: #6C8E80;
+  --syn-str: #34D399;
+}
+
+[data-theme="crt"] {
+  --bg-app: #050805;
+  --bg-surface: #080E08;
+  --bg-elevated: #0C160C;
+  --bg-editor: #040704;
+  --bg-hover: #122212;
+  --border-subtle: #1C421C;
+  --border-strong: #2A642A;
+  --text-primary: #4ADE80;
+  --text-secondary: #34D369;
+  --text-muted: #22A853;
+
+  --accent: #22C55E;
+  --accent-hover: #4ADE80;
+  --accent-fg: #030703;
+  --signal-ok: #4ADE80;
+  --signal-fwd: #86EFAC;
+  --signal-stall: #FACC15;
+  --signal-flush: #F87171;
+  --signal-wire-idle: #1F4E1F;
+
+  --syn-kw: #86EFAC;
+  --syn-ins: #4ADE80;
+  --syn-reg: #22C55E;
+  --syn-num: #BBF7D0;
+  --syn-lbl: #DCFCE7;
+  --syn-com: #22A853;
+  --syn-str: #4ADE80;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar sutil técnico */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-app);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Animación de flujo en cables SVG activos */
+@keyframes wireFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.wire-animated {
+  stroke-dasharray: 6 6;
+  animation: wireFlow 0.8s linear infinite;
+}
+
+/* Scanlines sutiles solo en tema CRT */
+.crt-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.24) 3px,
+    rgba(0, 0, 0, 0.24) 4px
+  );
+}

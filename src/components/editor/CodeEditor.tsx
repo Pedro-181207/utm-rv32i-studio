@@ -1,0 +1,210 @@
+import React, { useEffect, useMemo, useRef } from 'react';
+import { EditorState, RangeSetBuilder, StateEffect, StateField } from '@codemirror/state';
+import { Decoration, DecorationSet, EditorView, keymap, lineNumbers } from '@codemirror/view';
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { EditorLang, getLanguageExtension } from './languages';
+
+export interface HighlightLineSpec {
+  line: number; // 1-based
+  kind: 'active' | 'error' | 'hazard-prod' | 'hazard-cons';
+}
+
+interface Props {
+  value: string;
+  onChange?: (val: string) => void;
+  language: EditorLang;
+  readOnly?: boolean;
+  highlights?: HighlightLineSpec[];
+  onCtrlEnter?: () => void;
+  onLineClick?: (lineNumber: number, lineText: string) => void;
+  placeholder?: string;
+}
+
+const setHighlightsEffect = StateEffect.define<HighlightLineSpec[]>();
+
+const lineHighlightField = StateField.define<DecorationSet>({
+  create() {
+    return Decoration.none;
+  },
+  update(decos, tr) {
+    for (const effect of tr.effects) {
+      if (effect.is(setHighlightsEffect)) {
+        const builder = new RangeSetBuilder<Decoration>();
+        const doc = tr.state.doc;
+        const sorted = [...effect.value]
+          .filter((h) => h.line >= 1 && h.line <= doc.lines)
+          .sort((a, b) => a.line - b.line);
+        const seen = new Set<number>();
+        for (const h of sorted) {
+          if (seen.has(h.line)) continue;
+          seen.add(h.line);
+          const lineInfo = doc.line(h.line);
+          const cls =
+            h.kind === 'error'
+              ? 'cm-line-error'
+              : h.kind === 'active'
+                ? 'cm-line-active'
+                : h.kind === 'hazard-prod'
+                  ? 'cm-line-hazard-prod'
+                  : 'cm-line-hazard-cons';
+          builder.add(lineInfo.from, lineInfo.from, Decoration.line({ class: cls }));
+        }
+        return builder.finish();
+      }
+    }
+    return decos.map(tr.changes);
+  },
+  provide: (f) => EditorView.decorations.from(f),
+});
+
+export const CodeEditor: React.FC<Props> = ({
+  value,
+  onChange,
+  language,
+  readOnly = false,
+  highlights = [],
+  onCtrlEnter,
+  onLineClick,
+}) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  const onChangeRef = useRef(onChange);
+  const onCtrlEnterRef = useRef(onCtrlEnter);
+  const onLineClickRef = useRef(onLineClick);
+
+  onChangeRef.current = onChange;
+  onCtrlEnterRef.current = onCtrlEnter;
+  onLineClickRef.current = onLineClick;
+
+  const baseTheme = useMemo(
+    () =>
+      EditorView.theme({
+        '&': {
+          height: '100%',
+          backgroundColor: 'var(--bg-editor)',
+          color: 'var(--text-primary)',
+          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+          fontSize: '12.5px',
+        },
+        '.cm-scroller': {
+          overflow: 'auto',
+          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+          lineHeight: '1.55',
+        },
+        '.cm-content': {
+          padding: '10px 0',
+          caretColor: 'var(--accent)',
+        },
+        '.cm-gutters': {
+          backgroundColor: 'var(--bg-surface)',
+          color: 'var(--text-muted)',
+          borderRight: '1px solid var(--border-subtle)',
+          minWidth: '44px',
+        },
+        '.cm-activeLineGutter': {
+          backgroundColor: 'var(--bg-elevated)',
+          color: 'var(--text-primary)',
+        },
+        '.cm-activeLine': {
+          backgroundColor: 'rgba(148, 163, 184, 0.06)',
+        },
+        '.cm-cursor': {
+          borderLeftColor: 'var(--accent)',
+        },
+        '.cm-selectionBackground, ::selection': {
+          backgroundColor: 'rgba(245, 158, 11, 0.22) !important',
+        },
+        '.cm-line-error': {
+          backgroundColor: 'rgba(239, 68, 68, 0.16) !important',
+          borderLeft: '3px solid var(--signal-flush)',
+        },
+        '.cm-line-active': {
+          backgroundColor: 'rgba(16, 185, 129, 0.16) !important',
+          borderLeft: '3px solid var(--signal-ok)',
+        },
+        '.cm-line-hazard-prod': {
+          backgroundColor: 'rgba(6, 182, 212, 0.15) !important',
+          borderLeft: '3px solid var(--signal-fwd)',
+        },
+        '.cm-line-hazard-cons': {
+          backgroundColor: 'rgba(234, 179, 8, 0.16) !important',
+          borderLeft: '3px solid var(--signal-stall)',
+        },
+      }),
+    [],
+  );
+
+  useEffect(() => {
+    const parent = containerRef.current;
+    if (!parent) return;
+
+    const extensions = [
+      lineNumbers(),
+      history(),
+      keymap.of([
+        {
+          key: 'Mod-Enter',
+          run: () => {
+            onCtrlEnterRef.current?.();
+            return true;
+          },
+        },
+        ...defaultKeymap,
+        ...historyKeymap,
+      ]),
+      baseTheme,
+      lineHighlightField,
+      ...getLanguageExtension(language),
+      EditorState.readOnly.of(readOnly),
+      EditorView.editable.of(!readOnly),
+      EditorView.updateListener.of((update) => {
+        if (update.docChanged && onChangeRef.current) {
+          onChangeRef.current(update.state.doc.toString());
+        }
+      }),
+      EditorView.domEventHandlers({
+        click(_event, view) {
+          const head = view.state.selection.main.head;
+          const line = view.state.doc.lineAt(head);
+          onLineClickRef.current?.(line.number, line.text);
+        },
+      }),
+    ];
+
+    const state = EditorState.create({
+      doc: value,
+      extensions,
+    });
+
+    const view = new EditorView({ state, parent });
+    viewRef.current = view;
+
+    if (highlights.length > 0) {
+      view.dispatch({ effects: setHighlightsEffect.of(highlights) });
+    }
+
+    return () => {
+      view.destroy();
+      viewRef.current = null;
+    };
+  }, [language, readOnly, baseTheme]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    const current = view.state.doc.toString();
+    if (current !== value) {
+      view.dispatch({
+        changes: { from: 0, to: current.length, insert: value },
+      });
+    }
+  }, [value]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    view.dispatch({ effects: setHighlightsEffect.of(highlights) });
+  }, [highlights]);
+
+  return <div ref={containerRef} className="h-full w-full overflow-hidden" />;
+};
