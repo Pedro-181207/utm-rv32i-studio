@@ -20,6 +20,7 @@ import { PipelineGantt } from './PipelineGantt';
 import { ProgramList } from './ProgramList';
 import { StateInspector } from './StateInspector';
 import { WaveformViewer } from './WaveformViewer';
+import { SegmentedControl } from '../ui/SegmentedControl';
 
 interface Props {
   program: Program | null;
@@ -78,7 +79,7 @@ function buildNarrator(
       badge: 'FLUSH',
       color: 'var(--signal-flush)',
       bg: 'var(--signal-flush-bg)',
-      border: 'rgba(244, 63, 94, 0.45)',
+      border: 'var(--signal-flush-border)',
       text: `Branch Flush en EX (${pipeSnap.stageAsm.EX}): salto tomado hacia 0x${u32(s.pc_branch_ex).toString(16).toUpperCase().padStart(4, '0')}, anulando IF/ID e ID/EX.`,
     };
   }
@@ -88,7 +89,7 @@ function buildNarrator(
       badge: 'STALL',
       color: 'var(--signal-stall)',
       bg: 'var(--signal-stall-bg)',
-      border: 'var(--stage-ex-border)',
+      border: 'var(--signal-stall-border)',
       text: `Load-Use Stall: lw en EX produce x${pipeSnap.idEx.rd} requerido en ID (${pipeSnap.stageAsm.ID}); PC e IF/ID congelados 1 ciclo.`,
     };
   }
@@ -366,12 +367,12 @@ export const SimulatorPane: React.FC<Props> = ({ program, onActivePcChange, comp
   const cpi = activeRetired > 0 ? (activeCycle / activeRetired).toFixed(2) : '—';
 
   return (
-    <div className="flex h-full min-h-0 w-full min-w-0 flex-col gap-2 overflow-hidden p-2">
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-col gap-2.5 overflow-hidden p-2.5">
       {/* Área superior: 3 columnas simultáneas (Programa | Datapath Central | Inspector) */}
-      <div className="flex min-h-0 w-full min-w-0 flex-1 gap-2 overflow-hidden">
-        {/* Columna Izquierda: 235px */}
+      <div className="flex min-h-0 w-full min-w-0 flex-1 gap-2.5 overflow-hidden">
+        {/* Columna Izquierda: Programa */}
         {(!compact || showProgCol) && (
-          <div className={`min-h-0 shrink-0 overflow-hidden ${compact ? 'w-[205px]' : 'w-[235px]'}`}>
+          <div className={`min-h-0 shrink-0 overflow-hidden ${compact ? 'w-[206px]' : 'w-[236px]'}`}>
             <ProgramList
               program={program}
               mode={mode}
@@ -382,73 +383,47 @@ export const SimulatorPane: React.FC<Props> = ({ program, onActivePcChange, comp
         )}
 
         {/* Columna Central: Transporte + Métricas + Narrador + Esquemático CAD */}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 overflow-hidden">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden">
           {/* Barra de transporte y telemetría */}
-          <div
-            className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-md border px-2 py-1"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-            }}
-          >
+          <div className="eda-panel flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2">
             {/* Controles izquierda: modo + transporte */}
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               {compact && (
                 <button
                   type="button"
                   onClick={() => setShowProgCol((v) => !v)}
-                  className="eda-btn flex h-6 items-center gap-1 px-1.5 text-[10.5px]"
+                  className="eda-keycap flex h-7 w-7 cursor-pointer items-center justify-center p-0"
                   title="Mostrar/ocultar lista de programa"
+                  aria-label="Mostrar u ocultar lista de programa"
                 >
-                  <ListOrdered className="h-3 w-3" style={{ color: showProgCol ? 'var(--accent)' : 'var(--text-muted)' }} />
+                  <ListOrdered className="h-3.5 w-3.5" style={{ color: showProgCol ? 'var(--accent)' : 'var(--text-secondary)' }} />
                 </button>
               )}
 
-              {/* Selector Monociclo | Segmentado 5 etapas */}
-              <div
-                className="flex items-center gap-0.5 rounded-md border p-0.5"
-                style={{
-                  backgroundColor: 'var(--bg-app)',
-                  borderColor: 'var(--border-subtle)',
+              <SegmentedControl
+                ariaLabel="Modo de simulación"
+                size="sm"
+                value={mode}
+                onChange={(next) => {
+                  setPlaying(false);
+                  setMode(next);
                 }}
-              >
-                {(
-                  [
-                    { id: 'single', label: 'Monociclo' },
-                    { id: 'pipelined', label: 'Segmentado 5 etapas' },
-                  ] as const
-                ).map((m) => {
-                  const active = mode === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => {
-                        setPlaying(false);
-                        setMode(m.id);
-                      }}
-                      className="whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-medium transition-all"
-                      style={{
-                        backgroundColor: active ? 'var(--bg-elevated)' : 'transparent',
-                        color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                        boxShadow: active ? 'inset 0 0 0 1px var(--border-active)' : 'none',
-                      }}
-                    >
-                      {m.label}
-                    </button>
-                  );
-                })}
-              </div>
+                options={[
+                  { id: 'single', label: 'Monociclo' },
+                  { id: 'pipelined', label: 'Segmentado 5 etapas', shortLabel: 'Segmentado' },
+                ]}
+              />
 
               {/* Botones de transporte */}
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="eda-btn flex h-6 items-center gap-1 px-1.5 text-[11px] font-medium"
+                  className="eda-keycap flex h-7 cursor-pointer items-center gap-1.5 px-2 text-xs font-medium"
                   title="Reiniciar"
+                  aria-label="Reiniciar"
                 >
-                  <RotateCcw className="h-3 w-3" />
+                  <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                   <span className="hidden 2xl:inline">Reiniciar</span>
                 </button>
 
@@ -456,10 +431,11 @@ export const SimulatorPane: React.FC<Props> = ({ program, onActivePcChange, comp
                   type="button"
                   onClick={handleStepBack}
                   disabled={!canBack}
-                  className="eda-btn flex h-6 items-center gap-1 px-1.5 text-[11px] font-medium disabled:opacity-35"
+                  className="eda-keycap flex h-7 cursor-pointer items-center gap-1.5 px-2 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40"
                   title="Atrás"
+                  aria-label="Atrás"
                 >
-                  <SkipBack className="h-3 w-3" />
+                  <SkipBack className="h-3.5 w-3.5 shrink-0" />
                   <span className="hidden 2xl:inline">Atrás</span>
                 </button>
 
@@ -467,10 +443,10 @@ export const SimulatorPane: React.FC<Props> = ({ program, onActivePcChange, comp
                   type="button"
                   onClick={handleStepForward}
                   disabled={isHalted}
-                  className="eda-btn flex h-6 items-center gap-1 px-1.5 text-[11px] font-medium disabled:opacity-35"
+                  className="eda-keycap flex h-7 cursor-pointer items-center gap-1.5 px-2.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40"
                   title="Paso"
                 >
-                  <SkipForward className="h-3 w-3" />
+                  <SkipForward className="h-3.5 w-3.5 shrink-0" />
                   <span>Paso</span>
                 </button>
 
@@ -478,18 +454,22 @@ export const SimulatorPane: React.FC<Props> = ({ program, onActivePcChange, comp
                   type="button"
                   onClick={() => setPlaying((p) => !p)}
                   disabled={isHalted}
-                  className="flex h-6 items-center gap-1 rounded-md border px-2 text-[11px] font-semibold transition-colors disabled:opacity-35"
+                  className="eda-keycap flex h-7 min-w-[82px] cursor-pointer items-center justify-center gap-1.5 px-2.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
                   style={{
                     backgroundColor: playing ? 'var(--signal-stall-bg)' : 'var(--signal-ok-bg)',
-                    borderColor: playing ? 'var(--signal-stall)' : 'var(--stage-mem-border)',
-                    color: playing ? 'var(--signal-stall)' : 'var(--signal-ok)',
+                    borderColor: playing ? 'var(--signal-stall-border)' : 'var(--stage-mem-border)',
+                    color: 'var(--text-primary)',
                   }}
                 >
-                  {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                  {playing ? (
+                    <Pause className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--signal-stall)' }} />
+                  ) : (
+                    <Play className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--signal-ok)' }} />
+                  )}
                   <span>{playing ? 'Pausa' : 'Play'}</span>
                 </button>
 
-                <label className="flex items-center gap-1 px-1 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                <label className="flex items-center gap-1.5 px-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
                   <span>Vel</span>
                   <input
                     type="range"
@@ -498,7 +478,7 @@ export const SimulatorPane: React.FC<Props> = ({ program, onActivePcChange, comp
                     step={20}
                     value={940 - speedMs}
                     onChange={(e) => setSpeedMs(940 - Number(e.target.value))}
-                    className="h-1 w-11 cursor-pointer"
+                    className="h-1.5 w-12 cursor-pointer"
                     style={{ accentColor: 'var(--accent)' }}
                     aria-label="Velocidad de simulación"
                   />
@@ -508,68 +488,75 @@ export const SimulatorPane: React.FC<Props> = ({ program, onActivePcChange, comp
                   type="button"
                   onClick={handleRunToHalt}
                   disabled={isHalted}
-                  className="eda-btn-cta flex h-6 items-center gap-1 whitespace-nowrap px-2 text-[11px] font-semibold disabled:opacity-35"
+                  className="eda-btn-cta flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap px-2.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
                   title="Ejecutar hasta Halt"
                 >
-                  <FastForward className="h-3 w-3" />
+                  <FastForward className="h-3.5 w-3.5 shrink-0" />
                   <span>Ejecutar hasta Halt</span>
                 </button>
               </div>
             </div>
 
-            {/* Métricas en vivo (sin recortes) */}
-            <div className="font-mono-tech flex shrink-0 flex-wrap items-center gap-1.5 text-[10.5px]">
-              <span
-                className="whitespace-nowrap rounded border px-1.5 py-0.5"
-                style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
-              >
-                Ciclo <strong style={{ color: 'var(--accent)' }}>{activeCycle}</strong>
+            {/* Métricas en vivo (sin recortes ni desplazamientos) */}
+            <div className="font-mono-tech flex shrink-0 flex-wrap items-center gap-2 text-xs tabular-nums">
+              <span className="eda-well inline-flex min-w-[74px] items-center justify-between gap-2 rounded px-2.5 py-0.5">
+                <span style={{ color: 'var(--text-secondary)' }}>Ciclo</span>
+                <strong style={{ color: 'var(--text-primary)' }}>{activeCycle}</strong>
               </span>
-              <span
-                className="whitespace-nowrap rounded border px-1.5 py-0.5"
-                style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
-              >
-                PC <strong style={{ color: 'var(--text-primary)' }}>0x{activePc.toString(16).toUpperCase().padStart(4, '0')}</strong>
+              <span className="eda-well inline-flex min-w-[100px] items-center justify-between gap-2 rounded px-2.5 py-0.5">
+                <span style={{ color: 'var(--text-secondary)' }}>PC</span>
+                <strong style={{ color: 'var(--text-primary)' }}>
+                  0x{activePc.toString(16).toUpperCase().padStart(4, '0')}
+                </strong>
               </span>
-              <span
-                className="whitespace-nowrap rounded border px-1.5 py-0.5"
-                style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
-              >
-                CPI <strong style={{ color: 'var(--signal-ok)' }}>{cpi}</strong>
+              <span className="eda-well inline-flex min-w-[76px] items-center justify-between gap-2 rounded px-2.5 py-0.5">
+                <span style={{ color: 'var(--text-secondary)' }}>CPI</span>
+                <strong style={{ color: 'var(--signal-ok)' }}>{cpi}</strong>
               </span>
               {mode === 'pipelined' && (
                 <>
                   <span
-                    className="whitespace-nowrap rounded border px-1.5 py-0.5"
+                    className="eda-well inline-flex min-w-[82px] items-center justify-between gap-2 rounded px-2.5 py-0.5"
                     style={{
-                      backgroundColor: pipeSnap.stallCount > 0 ? 'var(--signal-stall-bg)' : 'var(--bg-elevated)',
-                      borderColor: pipeSnap.stallCount > 0 ? 'var(--stage-ex-border)' : 'var(--border-subtle)',
-                      color: 'var(--signal-stall)',
+                      backgroundColor: pipeSnap.stallCount > 0 ? 'var(--signal-stall-bg)' : undefined,
+                      borderColor: pipeSnap.stallCount > 0 ? 'var(--signal-stall-border)' : undefined,
                     }}
                   >
-                    Stalls {pipeSnap.stallCount}
+                    <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
+                      {pipeSnap.stallCount > 0 && (
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--signal-stall)' }} />
+                      )}
+                      Stalls
+                    </span>
+                    <strong style={{ color: 'var(--text-primary)' }}>{pipeSnap.stallCount}</strong>
                   </span>
                   <span
-                    className="whitespace-nowrap rounded border px-1.5 py-0.5"
+                    className="eda-well inline-flex min-w-[90px] items-center justify-between gap-2 rounded px-2.5 py-0.5"
                     style={{
-                      backgroundColor: pipeSnap.flushCount > 0 ? 'var(--signal-flush-bg)' : 'var(--bg-elevated)',
-                      borderColor: pipeSnap.flushCount > 0 ? 'rgba(244, 63, 94, 0.45)' : 'var(--border-subtle)',
-                      color: 'var(--signal-flush)',
+                      backgroundColor: pipeSnap.flushCount > 0 ? 'var(--signal-flush-bg)' : undefined,
+                      borderColor: pipeSnap.flushCount > 0 ? 'var(--signal-flush-border)' : undefined,
                     }}
                   >
-                    Flushes {pipeSnap.flushCount}
+                    <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
+                      {pipeSnap.flushCount > 0 && (
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--signal-flush)' }} />
+                      )}
+                      Flushes
+                    </span>
+                    <strong style={{ color: 'var(--text-primary)' }}>{pipeSnap.flushCount}</strong>
                   </span>
                 </>
               )}
               {isHalted && (
                 <span
-                  className="whitespace-nowrap rounded border px-1.5 py-0.5 font-bold"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded border px-2.5 py-0.5 text-xs font-bold"
                   style={{
                     backgroundColor: 'var(--signal-ok-bg)',
                     borderColor: 'var(--stage-mem-border)',
-                    color: 'var(--signal-ok)',
+                    color: 'var(--text-primary)',
                   }}
                 >
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--signal-ok)' }} />
                   HALT
                 </span>
               )}
@@ -577,10 +564,11 @@ export const SimulatorPane: React.FC<Props> = ({ program, onActivePcChange, comp
                 <button
                   type="button"
                   onClick={() => setShowInspectorCol((v) => !v)}
-                  className="eda-btn flex h-6 items-center px-1.5"
+                  className="eda-keycap flex h-7 w-7 cursor-pointer items-center justify-center p-0"
                   title="Mostrar/ocultar inspector de registros"
+                  aria-label="Mostrar u ocultar inspector de registros"
                 >
-                  <PanelRight className="h-3 w-3" style={{ color: showInspectorCol ? 'var(--accent)' : 'var(--text-muted)' }} />
+                  <PanelRight className="h-3.5 w-3.5" style={{ color: showInspectorCol ? 'var(--accent)' : 'var(--text-secondary)' }} />
                 </button>
               )}
             </div>
@@ -589,11 +577,7 @@ export const SimulatorPane: React.FC<Props> = ({ program, onActivePcChange, comp
           {/* Narrador de hardware de 1 línea en tiempo real */}
           {narrator && (
             <div
-              className="flex h-7 shrink-0 items-center gap-2 overflow-hidden rounded-md border px-2.5 text-[11px]"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-subtle)',
-              }}
+              className="eda-panel flex min-h-8 shrink-0 items-center gap-2.5 overflow-hidden px-3 py-1.5 text-xs"
               aria-live="polite"
             >
               <span
@@ -601,16 +585,16 @@ export const SimulatorPane: React.FC<Props> = ({ program, onActivePcChange, comp
                 style={{ backgroundColor: narrator.color }}
               />
               <span
-                className="font-mono-tech shrink-0 rounded border px-1.5 py-px text-[9.5px] font-bold leading-none"
+                className="font-mono-tech shrink-0 rounded border px-2 py-0.5 text-xs font-bold leading-none"
                 style={{
                   backgroundColor: narrator.bg,
                   borderColor: narrator.border,
-                  color: narrator.color,
+                  color: 'var(--text-primary)',
                 }}
               >
                 {narrator.badge}
               </span>
-              <span className="truncate" style={{ color: 'var(--text-secondary)' }} title={narrator.text}>
+              <span className="min-w-0 truncate" style={{ color: 'var(--text-primary)' }} title={narrator.text}>
                 {narrator.text}
               </span>
             </div>
@@ -622,9 +606,9 @@ export const SimulatorPane: React.FC<Props> = ({ program, onActivePcChange, comp
           </div>
         </div>
 
-        {/* Columna Derecha: 275px (100% visible dentro de pantalla) */}
+        {/* Columna Derecha: Inspector */}
         {(!compact || showInspectorCol) && (
-          <div className={`min-h-0 shrink-0 overflow-hidden ${compact ? 'w-[240px]' : 'w-[275px]'}`}>
+          <div className={`min-h-0 shrink-0 overflow-hidden ${compact ? 'w-[244px]' : 'w-[282px]'}`}>
             <StateInspector
               mode={mode}
               pipeSnap={pipeSnap}
@@ -639,58 +623,32 @@ export const SimulatorPane: React.FC<Props> = ({ program, onActivePcChange, comp
         )}
       </div>
 
-      {/* Cajón Inferior (~220px): Gantt | Waveforms | Comparador */}
-      <div
-        className="flex h-[clamp(192px,26vh,228px)] w-full min-w-0 shrink-0 flex-col overflow-hidden rounded-md border"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
-        }}
-      >
+      {/* Cajón Inferior: Gantt | Waveforms | Comparador */}
+      <div className="eda-panel flex h-[clamp(204px,27vh,244px)] w-full min-w-0 shrink-0 flex-col overflow-hidden">
         <div
-          className="flex h-8 shrink-0 items-center justify-between gap-2 border-b px-2"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-subtle)',
-          }}
+          className="eda-rail flex h-9 shrink-0 items-center justify-between gap-3 border-b px-3 py-1.5"
+          style={{ borderColor: 'var(--border-subtle)' }}
         >
-          <div className="flex items-center gap-1" role="tablist" aria-label="Análisis temporal">
-            {(
-              [
-                { id: 'gantt', label: 'Diagrama de Pipeline (Gantt)' },
-                { id: 'waveforms', label: 'Analizador Lógico (Waveforms)' },
-                { id: 'comparator', label: 'Comparador Monociclo vs Segmentado' },
-              ] as const
-            ).map((t) => {
-              const active = bottomTab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setBottomTab(t.id)}
-                  className="whitespace-nowrap rounded px-2.5 py-1 text-[11px] font-medium transition-all"
-                  style={{
-                    backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
-                    color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    boxShadow: active ? 'inset 0 0 0 1px var(--border-active)' : 'none',
-                  }}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedControl
+            ariaLabel="Análisis temporal"
+            size="sm"
+            value={bottomTab}
+            onChange={setBottomTab}
+            options={[
+              { id: 'gantt', label: 'Diagrama de Pipeline (Gantt)', shortLabel: 'Gantt' },
+              { id: 'waveforms', label: 'Analizador Lógico (Waveforms)', shortLabel: 'Waveforms' },
+              { id: 'comparator', label: 'Comparador Monociclo vs Segmentado', shortLabel: 'Comparador' },
+            ]}
+          />
 
           {bottomTab !== 'comparator' && mode === 'pipelined' && (
-            <span className="font-mono-tech hidden truncate text-[10px] md:inline" style={{ color: 'var(--text-muted)' }}>
+            <span className="font-mono-tech hidden truncate text-xs lg:inline" style={{ color: 'var(--text-muted)' }}>
               Clic en cualquier ciclo para sincronizar el esquemático SVG
             </span>
           )}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-hidden">
+        <div key={bottomTab} className="eda-panel-enter min-h-0 flex-1 overflow-hidden">
           {bottomTab === 'gantt' && (
             <PipelineGantt
               rows={ganttRows}

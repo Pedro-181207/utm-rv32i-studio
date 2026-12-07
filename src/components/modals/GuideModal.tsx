@@ -29,22 +29,15 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
       }}
     >
       <div
-        className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border shadow-2xl"
+        className="eda-panel eda-modal-enter flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg shadow-2xl"
         style={{
-          backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-strong)',
           color: 'var(--text-primary)',
         }}
       >
-        <div
-          className="flex items-center justify-between border-b px-4 py-3"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-subtle)',
-          }}
-        >
+        <div className="eda-rail flex items-center justify-between border-b px-4 py-3">
           <div className="flex items-center gap-2">
-            <Cpu className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+            <Cpu className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
             <h2 className="text-sm font-semibold tracking-tight">
               Guía de Arquitectura UTM RV32I &amp; Emuladores Recomendados
             </h2>
@@ -52,7 +45,7 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="eda-btn p-1"
+            className="eda-keycap flex h-7 w-7 cursor-pointer items-center justify-center p-0"
             aria-label="Cerrar guía"
           >
             <X className="h-4 w-4" />
@@ -62,15 +55,20 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
         <div className="space-y-5 overflow-y-auto p-5 text-xs leading-relaxed">
           {/* Set de Instrucciones UTM */}
           <section className="space-y-2.5">
-            <h3 className="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
+            <h3
+              className="font-mono-tech text-xs font-bold uppercase tracking-wider"
+              style={{ color: 'var(--accent)' }}
+            >
               1. Set de Instrucciones RV32I — Procesador UTM (Control_Unit.vhd)
             </h3>
             <p style={{ color: 'var(--text-secondary)' }}>
               El procesador segmentado de 5 etapas implementado en VHDL soporta exclusivamente los formatos{' '}
               <strong style={{ color: 'var(--text-primary)' }}>R, I, L, S y B</strong> (27 instrucciones reales). No
-              incluye <code>jal</code>, <code>jalr</code>, <code>lui</code> ni <code>auipc</code> en modo básico: los
-              saltos incondicionales se codifican con <code>beq x0, x0, etiqueta</code> y las constantes de 32 bits se
-              sintetizan con <code>addi</code> + <code>slli</code>.
+              incluye <code className="font-mono-tech">jal</code>, <code className="font-mono-tech">jalr</code>,{' '}
+              <code className="font-mono-tech">lui</code> ni <code className="font-mono-tech">auipc</code> en modo
+              básico: los saltos incondicionales se codifican con{' '}
+              <code className="font-mono-tech">beq x0, x0, etiqueta</code> y las constantes de 32 bits se sintetizan
+              con <code className="font-mono-tech">addi</code> + <code className="font-mono-tech">slli</code>.
             </p>
             <div className="grid gap-2 md:grid-cols-2">
               {[
@@ -91,18 +89,11 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
                   list: 'beq, bne, blt, bge, bltu, bgeu (evaluados en EX)',
                 },
               ].map((row) => (
-                <div
-                  key={row.fmt}
-                  className="rounded-md border p-2.5"
-                  style={{
-                    backgroundColor: 'var(--bg-elevated)',
-                    borderColor: 'var(--border-subtle)',
-                  }}
-                >
-                  <div className="font-mono-tech text-[11px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                <div key={row.fmt} className="eda-well p-3">
+                  <div className="font-mono-tech text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                     {row.fmt}
                   </div>
-                  <div className="font-mono-tech mt-1 text-[11px]" style={{ color: 'var(--signal-ok)' }}>
+                  <div className="font-mono-tech mt-1 text-xs" style={{ color: 'var(--signal-ok)' }}>
                     {row.list}
                   </div>
                 </div>
@@ -112,48 +103,62 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
 
           {/* Riesgos en el Pipeline */}
           <section className="space-y-2.5">
-            <h3 className="font-mono-tech flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
-              <ShieldAlert className="h-3.5 w-3.5" />
+            <h3
+              className="font-mono-tech flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
+              style={{ color: 'var(--accent)' }}
+            >
+              <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
               2. Resolución de Riesgos en Hardware (Top.vhd)
             </h3>
             <div className="grid gap-2 md:grid-cols-3">
               <div
-                className="rounded-md border p-2.5"
+                className="rounded-md border p-3"
                 style={{ backgroundColor: 'var(--signal-fwd-bg)', borderColor: 'var(--stage-wb-border)' }}
               >
-                <div className="font-mono-tech font-bold" style={{ color: 'var(--signal-fwd)' }}>
+                <div className="font-mono-tech text-xs font-bold" style={{ color: 'var(--signal-fwd)' }}>
                   Forwarding Unit (EX→EX / MEM→EX)
                 </div>
-                <p className="mt-1" style={{ color: 'var(--text-secondary)' }}>
-                  Reenvía <code>alu_res_MEM</code> (<code>10</code>) o <code>wb_data</code> (<code>01</code>) hacia las
-                  entradas de la ALU y hacia <code>do2_fwd_EX</code> (para <code>sw</code>). Además,{' '}
-                  <code>BancoDeRegistros</code> aplica bypass combinacional WB→ID en el mismo ciclo.
+                <p className="mt-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  Reenvía <code className="font-mono-tech">alu_res_MEM</code> (<code className="font-mono-tech">10</code>)
+                  o <code className="font-mono-tech">wb_data</code> (<code className="font-mono-tech">01</code>) hacia
+                  las entradas de la ALU y hacia <code className="font-mono-tech">do2_fwd_EX</code> (para{' '}
+                  <code className="font-mono-tech">sw</code>). Además,{' '}
+                  <code className="font-mono-tech">BancoDeRegistros</code> aplica bypass combinacional WB→ID en el
+                  mismo ciclo.
                 </p>
               </div>
               <div
-                className="rounded-md border p-2.5"
-                style={{ backgroundColor: 'var(--signal-stall-bg)', borderColor: 'var(--stage-ex-border)' }}
+                className="rounded-md border p-3"
+                style={{ backgroundColor: 'var(--signal-stall-bg)', borderColor: 'var(--signal-stall-border)' }}
               >
-                <div className="font-mono-tech font-bold" style={{ color: 'var(--signal-stall)' }}>
+                <div className="font-mono-tech text-xs font-bold" style={{ color: 'var(--signal-stall)' }}>
                   Load-Use Stall (id_ex_bubble=1)
                 </div>
-                <p className="mt-1" style={{ color: 'var(--text-secondary)' }}>
-                  Cuando <code>lw</code> está en EX (<code>alu2reg_EX=1</code>) y la instrucción en ID lee su{' '}
-                  <code>rd</code>, <code>Hazard_Detection_Unit</code> congela <code>PC</code> e <code>IF/ID</code> (
-                  <code>pc_write=0</code>, <code>if_id_write=0</code>) e inserta 1 burbuja en <code>ID/EX</code>.
+                <p className="mt-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  Cuando <code className="font-mono-tech">lw</code> está en EX (
+                  <code className="font-mono-tech">alu2reg_EX=1</code>) y la instrucción en ID lee su{' '}
+                  <code className="font-mono-tech">rd</code>,{' '}
+                  <code className="font-mono-tech">Hazard_Detection_Unit</code> congela{' '}
+                  <code className="font-mono-tech">PC</code> e <code className="font-mono-tech">IF/ID</code> (
+                  <code className="font-mono-tech">pc_write=0</code>,{' '}
+                  <code className="font-mono-tech">if_id_write=0</code>) e inserta 1 burbuja en{' '}
+                  <code className="font-mono-tech">ID/EX</code>.
                 </p>
               </div>
               <div
-                className="rounded-md border p-2.5"
-                style={{ backgroundColor: 'var(--signal-flush-bg)', borderColor: 'rgba(244, 63, 94, 0.45)' }}
+                className="rounded-md border p-3"
+                style={{ backgroundColor: 'var(--signal-flush-bg)', borderColor: 'var(--signal-flush-border)' }}
               >
-                <div className="font-mono-tech font-bold" style={{ color: 'var(--signal-flush)' }}>
+                <div className="font-mono-tech text-xs font-bold" style={{ color: 'var(--signal-flush)' }}>
                   Branch Flush (branch_taken=1)
                 </div>
-                <p className="mt-1" style={{ color: 'var(--text-secondary)' }}>
-                  Los saltos Tipo B se resuelven en etapa EX (<code>ALU + Compuerta_NOT + Mux1 + AND</code>). Si{' '}
-                  <code>branch_taken=1</code>, se anulan las 2 instrucciones especulativas en <code>IF/ID</code> e{' '}
-                  <code>ID/EX</code> y <code>PC</code> salta a <code>PC_branch_EX</code>.
+                <p className="mt-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  Los saltos Tipo B se resuelven en etapa EX (
+                  <code className="font-mono-tech">ALU + Compuerta_NOT + Mux1 + AND</code>). Si{' '}
+                  <code className="font-mono-tech">branch_taken=1</code>, se anulan las 2 instrucciones especulativas
+                  en <code className="font-mono-tech">IF/ID</code> e <code className="font-mono-tech">ID/EX</code> y{' '}
+                  <code className="font-mono-tech">PC</code> salta a{' '}
+                  <code className="font-mono-tech">PC_branch_EX</code>.
                 </p>
               </div>
             </div>
@@ -161,7 +166,10 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
 
           {/* Emuladores externos */}
           <section className="space-y-2.5">
-            <h3 className="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
+            <h3
+              className="font-mono-tech text-xs font-bold uppercase tracking-wider"
+              style={{ color: 'var(--accent)' }}
+            >
               3. Emuladores Externos para Validar Otras ISAs
             </h3>
             <div className="grid gap-2 md:grid-cols-2">
@@ -196,20 +204,16 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
                   href={emu.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-start justify-between gap-2 rounded-md border p-2.5 transition-colors hover:opacity-90"
-                  style={{
-                    backgroundColor: 'var(--bg-elevated)',
-                    borderColor: 'var(--border-subtle)',
-                  }}
+                  className="eda-card-link flex items-start justify-between gap-2 p-3"
                 >
                   <div>
-                    <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    <div className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                       {emu.name}
                     </div>
-                    <div className="font-mono-tech text-[10px]" style={{ color: 'var(--signal-fwd)' }}>
+                    <div className="font-mono-tech mt-0.5 text-xs font-medium" style={{ color: 'var(--signal-fwd)' }}>
                       {emu.isa}
                     </div>
-                    <p className="mt-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                    <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
                       {emu.desc}
                     </p>
                   </div>

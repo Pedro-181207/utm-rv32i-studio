@@ -7,6 +7,7 @@ import {
   Copy,
   Cpu,
   Download,
+  FileCode2,
   Play,
   Trash2,
 } from 'lucide-react';
@@ -55,6 +56,19 @@ interface Props {
   onSwap: () => void;
   onClear: () => void;
   onOpenInSimulator?: () => void;
+  onLoadCExample?: () => void;
+}
+
+function normalizeUiSpanish(message: string): string {
+  return message
+    .replace(/(?<![\p{L}\p{N}_])Seleccioná(?![\p{L}\p{N}_])/gu, 'Selecciona')
+    .replace(/(?<![\p{L}\p{N}_])seleccioná(?![\p{L}\p{N}_])/gu, 'selecciona')
+    .replace(/(?<![\p{L}\p{N}_])Cambiá(?![\p{L}\p{N}_])/gu, 'Cambia')
+    .replace(/(?<![\p{L}\p{N}_])cambiá(?![\p{L}\p{N}_])/gu, 'cambia')
+    .replace(/(?<![\p{L}\p{N}_])Usá(?![\p{L}\p{N}_])/gu, 'Usa')
+    .replace(/(?<![\p{L}\p{N}_])usá(?![\p{L}\p{N}_])/gu, 'usa')
+    .replace(/(?<![\p{L}\p{N}_])Necesitás(?![\p{L}\p{N}_])/gu, 'Necesitas')
+    .replace(/(?<![\p{L}\p{N}_])necesitás(?![\p{L}\p{N}_])/gu, 'necesitas');
 }
 
 export const TranslatorPane: React.FC<Props> = ({
@@ -86,6 +100,7 @@ export const TranslatorPane: React.FC<Props> = ({
   onSwap,
   onClear,
   onOpenInSimulator,
+  onLoadCExample,
 }) => {
   const [copied, setCopied] = useState(false);
   const [selectedInsIdx, setSelectedInsIdx] = useState(0);
@@ -199,50 +214,55 @@ export const TranslatorPane: React.FC<Props> = ({
   };
 
   const canSwap = isaMeta.supportsBitFormats && result !== null && detectedLang !== 'c';
+  const isMultiCIsa =
+    isa === 'arm32' || isa === 'mips32' || isa === 'x86_32' || isa === 'rv32i_std';
+  const showLoadCExample = isMultiCIsa && detectedLang === 'asm' && Boolean(onLoadCExample);
+  const displayErrorText = errorText ? normalizeUiSpanish(errorText) : null;
 
   return (
-    <div className="flex h-full min-h-0 w-full min-w-0 flex-col gap-2 overflow-y-auto p-2 md:overflow-hidden">
-      {/* Editores lado a lado con botón flotante de intercambio bidireccional */}
-      <div className="relative grid min-h-[240px] flex-1 grid-cols-1 gap-2.5 md:min-h-0 md:grid-cols-2">
+    <div className="@container flex h-full min-h-0 w-full min-w-0 flex-col gap-2 overflow-y-auto p-2 @[840px]:overflow-hidden">
+      {/* Editores lado a lado con puente central dedicado para intercambio bidireccional */}
+      <div
+        className={`grid min-h-[240px] flex-1 grid-cols-1 gap-2 md:min-h-0 ${
+          isaMeta.supportsBitFormats
+            ? 'md:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)] md:gap-1.5'
+            : 'md:grid-cols-2 md:gap-2.5'
+        }`}
+      >
         {/* Panel Entrada */}
-        <section
-          className="flex min-h-[210px] min-w-0 flex-col overflow-hidden rounded-md border md:min-h-0"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
-          }}
-        >
+        <section className="eda-panel flex min-h-[210px] min-w-0 flex-col overflow-hidden md:min-h-0">
           <div
-            className="flex min-w-0 flex-wrap items-center justify-between gap-1.5 border-b px-2.5 py-1.5"
-            style={{
-              backgroundColor: 'var(--bg-elevated)',
-              borderColor: 'var(--border-subtle)',
-            }}
+            className="eda-rail flex min-w-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5"
+            style={{ borderColor: 'var(--border-subtle)' }}
           >
-            <div className="flex min-w-0 items-center gap-1.5">
-              <span className="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                className="font-mono-tech text-xs font-bold uppercase tracking-wider"
+                style={{ color: 'var(--text-primary)' }}
+              >
                 Entrada
               </span>
               {fromFormat === 'auto' && sourceCode.trim() && (
                 <span
-                  className="font-mono-tech rounded border px-1.5 py-0.5 text-[9.5px] font-semibold"
+                  className="font-mono-tech inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-xs font-semibold leading-tight"
                   style={{
                     backgroundColor: 'var(--stage-mem-bg)',
                     borderColor: 'var(--stage-mem-border)',
-                    color: 'var(--stage-mem)',
+                    color: 'var(--text-primary)',
                   }}
                 >
+                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: 'var(--stage-mem)' }} />
                   AUTO · {detectedLang.toUpperCase()}
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <select
                 aria-label="Formato de entrada"
                 value={fromFormat}
                 onChange={(e) => onFromFormatChange(e.target.value as InputFormat)}
-                className="eda-select h-6 px-1.5 text-[11px]"
+                className="eda-select h-7 px-2 text-xs"
               >
                 <option value="auto">Auto-detectar</option>
                 <option value="c">C / Mini-C</option>
@@ -254,10 +274,10 @@ export const TranslatorPane: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onCompile}
-                className="eda-btn-cta flex h-6 items-center gap-1 px-2 text-[11px] font-semibold"
+                className="eda-btn-cta flex h-7 items-center gap-1.5 px-2.5 text-xs font-semibold"
                 title="Compilar o traducir (Ctrl+Enter)"
               >
-                <Play className="h-3 w-3" />
+                <Play className="h-3.5 w-3.5 shrink-0" />
                 <span>Compilar</span>
               </button>
 
@@ -266,25 +286,27 @@ export const TranslatorPane: React.FC<Props> = ({
                   type="button"
                   onClick={onSwap}
                   disabled={!canSwap}
+                  aria-label="Intercambiar salida a entrada"
                   title="Intercambiar salida a entrada (ASM ↔ BIN ↔ VHDL)"
-                  className="eda-btn flex h-6 items-center gap-1 px-1.5 text-[11px] disabled:opacity-35 md:hidden"
+                  className="eda-btn flex h-7 items-center gap-1 px-2 text-xs disabled:opacity-45 md:hidden"
                 >
-                  <ArrowLeftRight className="h-3 w-3" />
+                  <ArrowLeftRight className="h-3.5 w-3.5 shrink-0" />
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={onClear}
+                aria-label="Limpiar editor"
                 title="Limpiar editor"
-                className="eda-btn flex h-6 w-6 items-center justify-center p-0"
+                className="eda-btn flex h-7 w-7 items-center justify-center p-0"
               >
-                <Trash2 className="h-3 w-3" style={{ color: 'var(--text-secondary)' }} />
+                <Trash2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--text-secondary)' }} />
               </button>
             </div>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-hidden">
+          <div className="eda-well min-h-0 flex-1 overflow-hidden rounded-none border-0">
             <CodeEditor
               value={sourceCode}
               onChange={onSourceChange}
@@ -297,42 +319,48 @@ export const TranslatorPane: React.FC<Props> = ({
           </div>
         </section>
 
-        {/* Botón flotante ⇄ para intercambio bidireccional ASM ↔ BIN ↔ VHDL */}
+        {/* Puente central dedicado ⇄ para intercambio bidireccional ASM ↔ BIN ↔ VHDL (sin oclusión) */}
         {isaMeta.supportsBitFormats && (
-          <button
-            type="button"
-            onClick={onSwap}
-            disabled={!canSwap}
-            title="Intercambiar bidireccionalmente (ASM ↔ BIN ↔ VHDL)"
-            aria-label="Intercambiar entrada y salida"
-            className="hidden md:flex absolute left-1/2 top-1/2 z-20 h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border shadow-xl transition-transform hover:scale-105 disabled:pointer-events-none disabled:opacity-35"
-            style={{
-              backgroundColor: 'var(--bg-elevated)',
-              borderColor: canSwap ? 'var(--border-active)' : 'var(--border-strong)',
-              color: canSwap ? 'var(--accent)' : 'var(--text-muted)',
-            }}
-          >
-            <ArrowLeftRight className="h-4 w-4" />
-          </button>
+          <div className="hidden items-center justify-center md:flex">
+            <div
+              className="rounded-full border p-1"
+              style={{
+                backgroundColor: 'var(--bg-app)',
+                borderColor: 'var(--border-subtle)',
+                boxShadow: 'var(--shadow-well)',
+              }}
+            >
+              <button
+                type="button"
+                onClick={onSwap}
+                disabled={!canSwap}
+                title="Intercambiar bidireccionalmente (ASM ↔ BIN ↔ VHDL)"
+                aria-label="Intercambiar entrada y salida"
+                className="flex h-8 w-8 items-center justify-center rounded-full border transition-[transform,border-color,box-shadow,background-color] duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:[transform:translateY(-2px)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--bg-hover)] active:[transform:scale(0.94)] disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none motion-reduce:transform-none"
+                style={{
+                  backgroundColor: 'var(--bg-elevated)',
+                  borderColor: canSwap ? 'var(--border-active)' : 'var(--border-strong)',
+                  color: canSwap ? 'var(--accent)' : 'var(--text-muted)',
+                  boxShadow: 'var(--shadow-key)',
+                }}
+              >
+                <ArrowLeftRight className="h-4 w-4 shrink-0" />
+              </button>
+            </div>
+          </div>
         )}
 
         {/* Panel Salida */}
-        <section
-          className="flex min-h-[210px] min-w-0 flex-col overflow-hidden rounded-md border md:min-h-0"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
-          }}
-        >
+        <section className="eda-panel flex min-h-[210px] min-w-0 flex-col overflow-hidden md:min-h-0">
           <div
-            className="flex min-w-0 flex-wrap items-center justify-between gap-1.5 border-b px-2.5 py-1.5"
-            style={{
-              backgroundColor: 'var(--bg-elevated)',
-              borderColor: 'var(--border-subtle)',
-            }}
+            className="eda-rail flex min-w-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5"
+            style={{ borderColor: 'var(--border-subtle)' }}
           >
-            <div className="flex min-w-0 items-center gap-1.5">
-              <span className="font-mono-tech truncate text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                className="font-mono-tech truncate text-xs font-bold uppercase tracking-wider"
+                style={{ color: 'var(--text-primary)' }}
+              >
                 Salida · {isaMeta.shortBadge}
               </span>
             </div>
@@ -343,7 +371,7 @@ export const TranslatorPane: React.FC<Props> = ({
                   aria-label="Formato de salida"
                   value={toFormat}
                   onChange={(e) => onToFormatChange(e.target.value as OutputFormat)}
-                  className="eda-select h-6 px-1.5 text-[11px]"
+                  className="eda-select h-7 px-2 text-xs"
                 >
                   <option value="asm">Ensamblador RV32I</option>
                   <option value="bin">Binario (Hex / 32b / Bytes)</option>
@@ -355,9 +383,13 @@ export const TranslatorPane: React.FC<Props> = ({
                 type="button"
                 onClick={handleCopy}
                 disabled={!outputText}
-                className="eda-btn flex h-6 items-center gap-1 px-2 text-[11px] font-medium disabled:opacity-40"
+                className="eda-btn flex h-7 min-w-[92px] items-center justify-center gap-1.5 px-2.5 text-xs font-medium disabled:opacity-45"
               >
-                {copied ? <Check className="h-3 w-3" style={{ color: 'var(--signal-ok)' }} /> : <Copy className="h-3 w-3" />}
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--signal-ok)' }} />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 shrink-0" />
+                )}
                 <span>{copied ? 'Copiado' : 'Copiar'}</span>
               </button>
 
@@ -365,9 +397,9 @@ export const TranslatorPane: React.FC<Props> = ({
                 type="button"
                 onClick={handleDownload}
                 disabled={!outputText}
-                className="eda-btn flex h-6 items-center gap-1 px-2 text-[11px] font-medium disabled:opacity-40"
+                className="eda-btn flex h-7 items-center gap-1.5 px-2.5 text-xs font-medium disabled:opacity-45"
               >
-                <Download className="h-3 w-3" />
+                <Download className="h-3.5 w-3.5 shrink-0" />
                 <span>
                   {!isaMeta.supportsBitFormats
                     ? isaMeta.extension
@@ -383,14 +415,14 @@ export const TranslatorPane: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={onOpenInSimulator}
-                  className="flex h-6 items-center gap-1 rounded-md border px-2 text-[11px] font-semibold transition-colors hover:opacity-90"
+                  className="eda-btn flex h-7 items-center gap-1.5 px-2.5 text-xs font-semibold"
                   style={{
                     backgroundColor: 'var(--stage-mem-bg)',
                     borderColor: 'var(--stage-mem-border)',
-                    color: 'var(--stage-mem)',
+                    color: 'var(--text-primary)',
                   }}
                 >
-                  <Cpu className="h-3 w-3" />
+                  <Cpu className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--stage-mem)' }} />
                   <span>Simular</span>
                 </button>
               )}
@@ -400,7 +432,7 @@ export const TranslatorPane: React.FC<Props> = ({
           {/* Sub-barra integrada con opciones de exportación */}
           {isaMeta.supportsBitFormats && (
             <div
-              className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b px-2.5 py-1 text-[11px]"
+              className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b px-3 py-1.5 text-xs"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
@@ -408,14 +440,14 @@ export const TranslatorPane: React.FC<Props> = ({
               }}
             >
               {toFormat === 'bin' && (
-                <label className="flex items-center gap-1.5">
-                  <span className="font-mono-tech text-[10px] uppercase" style={{ color: 'var(--text-muted)' }}>
+                <label className="flex items-center gap-2">
+                  <span className="font-mono-tech text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
                     Formato
                   </span>
                   <select
                     value={binFormat}
                     onChange={(e) => onBinFormatChange(e.target.value as BinOutputFormat)}
-                    className="eda-select h-5 px-1.5 text-[10.5px]"
+                    className="eda-select h-7 px-2 text-xs"
                   >
                     <option value="hex">Hexadecimal (32b)</option>
                     <option value="bin">Binario puro (32b)</option>
@@ -426,28 +458,28 @@ export const TranslatorPane: React.FC<Props> = ({
 
               {toFormat === 'vhdl' && (
                 <>
-                  <label className="flex items-center gap-1.5">
-                    <span className="font-mono-tech text-[10px] uppercase" style={{ color: 'var(--text-muted)' }}>
+                  <label className="flex items-center gap-2">
+                    <span className="font-mono-tech text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
                       Entidad
                     </span>
                     <select
                       value={vhdlProfile}
                       onChange={(e) => onVhdlProfileChange(e.target.value as VhdlProfile)}
-                      className="eda-select h-5 px-1.5 text-[10.5px]"
+                      className="eda-select h-7 px-2 text-xs"
                     >
                       <option value="instruction_memory">Instruction_Memory (a, do)</option>
                       <option value="memoria_instrucciones">MemoriaInstrucciones (ad, instr)</option>
                     </select>
                   </label>
 
-                  <label className="flex items-center gap-1.5">
-                    <span className="font-mono-tech text-[10px] uppercase" style={{ color: 'var(--text-muted)' }}>
+                  <label className="flex items-center gap-2">
+                    <span className="font-mono-tech text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
                       DEPTH
                     </span>
                     <select
                       value={vhdlDepth}
                       onChange={(e) => onVhdlDepthChange(Number(e.target.value))}
-                      className="eda-select h-5 px-1.5 text-[10.5px]"
+                      className="eda-select font-mono-tech h-7 px-2 text-xs"
                     >
                       <option value={1024}>1024</option>
                       <option value={256}>256</option>
@@ -457,22 +489,24 @@ export const TranslatorPane: React.FC<Props> = ({
               )}
 
               {toFormat === 'asm' && isa === 'rv32i_std' && (
-                <label className="flex cursor-pointer items-center gap-1 text-[10.5px]">
+                <label className="flex cursor-pointer items-center gap-1.5 text-xs">
                   <input
                     type="checkbox"
                     checked={bonito}
                     onChange={(e) => onBonitoChange(e.target.checked)}
+                    className="h-3.5 w-3.5"
                     style={{ accentColor: 'var(--accent)' }}
                   />
                   <span>Pseudo-instrucciones</span>
                 </label>
               )}
 
-              <label className="ml-auto flex cursor-pointer items-center gap-1 text-[10.5px]">
+              <label className="ml-auto flex cursor-pointer items-center gap-1.5 text-xs">
                 <input
                   type="checkbox"
                   checked={withComments}
                   onChange={(e) => onWithCommentsChange(e.target.checked)}
+                  className="h-3.5 w-3.5"
                   style={{ accentColor: 'var(--accent)' }}
                 />
                 <span>Comentarios</span>
@@ -480,7 +514,7 @@ export const TranslatorPane: React.FC<Props> = ({
             </div>
           )}
 
-          <div className="min-h-0 flex-1 overflow-hidden">
+          <div className="eda-well min-h-0 flex-1 overflow-hidden rounded-none border-0">
             <CodeEditor
               value={outputText}
               language={outputLang}
@@ -492,71 +526,98 @@ export const TranslatorPane: React.FC<Props> = ({
       </div>
 
       {/* Barra compacta de estado / errores */}
-      {errorText ? (
+      {displayErrorText ? (
         <div
-          className="font-mono-tech flex shrink-0 items-center gap-2 rounded-md border px-2.5 py-1.5 text-[11px]"
+          className="font-mono-tech flex shrink-0 flex-wrap items-center gap-2.5 rounded-md border px-3 py-1.5 text-xs"
           style={{
             backgroundColor: 'var(--signal-flush-bg)',
-            borderColor: 'var(--signal-flush)',
-            color: 'var(--signal-flush)',
+            borderColor: 'var(--signal-flush-border)',
+            color: 'var(--text-primary)',
           }}
           role="alert"
         >
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{errorText}</span>
+          <AlertCircle className="h-4 w-4 shrink-0" style={{ color: 'var(--signal-flush)' }} />
+          <span className="min-w-0 flex-1 break-words leading-snug">{displayErrorText}</span>
+          {showLoadCExample && (
+            <button
+              type="button"
+              onClick={onLoadCExample}
+              className="eda-btn-cta ml-auto flex h-7 shrink-0 items-center gap-1.5 px-2.5 text-xs font-semibold"
+            >
+              <FileCode2 className="h-3.5 w-3.5 shrink-0" />
+              <span>Cargar ejemplo en C</span>
+            </button>
+          )}
         </div>
       ) : result ? (
         <div
-          className="font-mono-tech flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 rounded-md border px-2.5 py-1 text-[11px]"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--text-secondary)',
-          }}
+          className="eda-panel font-mono-tech flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-1.5 text-xs"
+          style={{ color: 'var(--text-secondary)' }}
         >
-          <span className="flex items-center gap-1 font-semibold" style={{ color: 'var(--signal-ok)' }}>
-            <CheckCircle2 className="h-3.5 w-3.5" />
+          <span className="flex items-center gap-1.5 font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--signal-ok)' }} />
             OK
           </span>
           <span>
             {result.detectedFrom.toUpperCase()} → {result.actualTo.toUpperCase()}
           </span>
           <span>{result.meta.instructions} instrucciones</span>
-          {result.meta.bytes > 0 && <span>{result.meta.bytes} B ({result.meta.words} palabras)</span>}
+          {result.meta.bytes > 0 && (
+            <span>
+              {result.meta.bytes} B ({result.meta.words} palabras)
+            </span>
+          )}
           {result.meta.functionCount !== undefined && (
             <span>{result.meta.functionCount} función(es)</span>
           )}
-          <span className="ml-auto" style={{ color: 'var(--text-muted)' }}>
-            {result.meta.ms} ms · Ctrl+Enter para compilar
-          </span>
+          <div className="ml-auto flex flex-wrap items-center gap-2.5">
+            {showLoadCExample && (
+              <button
+                type="button"
+                onClick={onLoadCExample}
+                className="eda-btn flex h-7 shrink-0 items-center gap-1.5 px-2.5 text-xs font-semibold"
+                style={{ borderColor: 'var(--border-active)' }}
+              >
+                <FileCode2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                <span>Cargar ejemplo en C</span>
+              </button>
+            )}
+            <span style={{ color: 'var(--text-muted)' }}>
+              {result.meta.ms} ms · Ctrl+Enter para compilar
+            </span>
+          </div>
         </div>
       ) : null}
 
       {/* Panel inferior: Inspector de Bits (32-bit) + Analizador de Riesgos */}
       {isaMeta.supportsBitFormats && (
-        <div className="grid shrink-0 grid-cols-1 gap-2 xl:h-[205px] xl:grid-cols-2 2xl:h-[224px]">
-          <BitFieldInspector
-            instruction={activeInstruction}
-            instructions={instructions}
-            selectedIndex={clampedInsIdx}
-            onSelectIndex={setSelectedInsIdx}
-          />
-          <HazardPanel
-            summary={hazardSummary}
-            selectedHazardId={selectedHazard?.id ?? null}
-            onSelectHazard={(h) => {
-              setSelectedHazard(h);
-              if (h.producerIndex >= 0 && h.producerIndex < instructions.length) {
-                setSelectedInsIdx(h.producerIndex);
-              }
-              const targetLine = h.consumerLine ?? h.producerLine;
-              if (targetLine !== undefined) {
-                setJumpTarget({ line: targetLine, nonce: Date.now() });
-              }
-            }}
-            autoNopEnabled={autoNopEnabled}
-            onToggleAutoNop={onToggleAutoNop}
-          />
+        <div className="grid shrink-0 grid-cols-1 gap-2.5 @[840px]:h-[208px] @[840px]:grid-cols-2 @[1440px]:h-[228px]">
+          <div className="min-h-[168px] min-w-0 @[840px]:h-full">
+            <BitFieldInspector
+              instruction={activeInstruction}
+              instructions={instructions}
+              selectedIndex={clampedInsIdx}
+              onSelectIndex={setSelectedInsIdx}
+            />
+          </div>
+          <div className="h-[184px] min-w-0 @[840px]:h-full">
+            <HazardPanel
+              summary={hazardSummary}
+              selectedHazardId={selectedHazard?.id ?? null}
+              onSelectHazard={(h) => {
+                setSelectedHazard(h);
+                if (h.producerIndex >= 0 && h.producerIndex < instructions.length) {
+                  setSelectedInsIdx(h.producerIndex);
+                }
+                const targetLine = h.consumerLine ?? h.producerLine;
+                if (targetLine !== undefined) {
+                  setJumpTarget({ line: targetLine, nonce: Date.now() });
+                }
+              }}
+              autoNopEnabled={autoNopEnabled}
+              onToggleAutoNop={onToggleAutoNop}
+            />
+          </div>
         </div>
       )}
     </div>

@@ -12,13 +12,13 @@ interface Props {
 }
 
 const ROLE_COLORS: Record<BitFieldRole, { bg: string; border: string; text: string }> = {
-  funct7: { bg: 'rgba(167, 139, 250, 0.14)', border: 'rgba(167, 139, 250, 0.45)', text: 'var(--stage-id)' },
-  rs2: { bg: 'rgba(34, 211, 238, 0.14)', border: 'rgba(34, 211, 238, 0.45)', text: 'var(--stage-wb)' },
-  rs1: { bg: 'rgba(52, 211, 153, 0.14)', border: 'rgba(52, 211, 153, 0.45)', text: 'var(--stage-mem)' },
-  funct3: { bg: 'rgba(96, 165, 250, 0.14)', border: 'rgba(96, 165, 250, 0.45)', text: 'var(--stage-if)' },
-  rd: { bg: 'rgba(245, 158, 11, 0.14)', border: 'rgba(245, 158, 11, 0.45)', text: 'var(--stage-ex)' },
-  opcode: { bg: 'rgba(244, 63, 94, 0.14)', border: 'rgba(244, 63, 94, 0.45)', text: 'var(--signal-flush)' },
-  imm: { bg: 'rgba(245, 158, 11, 0.13)', border: 'rgba(245, 158, 11, 0.40)', text: 'var(--stage-ex)' },
+  funct7: { bg: 'var(--stage-id-bg)', border: 'var(--stage-id-border)', text: 'var(--stage-id)' },
+  rs2: { bg: 'var(--stage-wb-bg)', border: 'var(--stage-wb-border)', text: 'var(--stage-wb)' },
+  rs1: { bg: 'var(--stage-mem-bg)', border: 'var(--stage-mem-border)', text: 'var(--stage-mem)' },
+  funct3: { bg: 'var(--stage-if-bg)', border: 'var(--stage-if-border)', text: 'var(--stage-if)' },
+  rd: { bg: 'var(--stage-ex-bg)', border: 'var(--stage-ex-border)', text: 'var(--stage-ex)' },
+  opcode: { bg: 'var(--signal-flush-bg)', border: 'var(--signal-flush-border)', text: 'var(--signal-flush)' },
+  imm: { bg: 'var(--stage-ex-bg)', border: 'var(--stage-ex-border)', text: 'var(--stage-ex)' },
 };
 
 export const BitFieldInspector: React.FC<Props> = ({
@@ -29,15 +29,25 @@ export const BitFieldInspector: React.FC<Props> = ({
 }) => {
   if (!instruction) {
     return (
-      <div
-        className="flex h-full min-h-0 min-w-0 items-center justify-center rounded-md border p-3 text-center text-xs"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
-          color: 'var(--text-muted)',
-        }}
-      >
-        Traduce un programa RV32I y haz clic en cualquier instrucción para inspeccionar sus 32 bits exactos.
+      <div className="eda-panel flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
+        <div
+          className="eda-rail flex shrink-0 items-center gap-2 border-b px-3 py-2"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          <Binary className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+          <span
+            className="font-mono-tech whitespace-nowrap text-xs font-bold uppercase tracking-wider"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            Inspector de Bits (32-bit)
+          </span>
+        </div>
+        <div
+          className="eda-well flex min-h-0 flex-1 items-center justify-center rounded-none border-0 px-4 text-center text-xs leading-relaxed"
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          Traduce un programa RV32I y haz clic en cualquier instrucción para inspeccionar sus 32 bits exactos.
+        </div>
       </div>
     );
   }
@@ -46,50 +56,53 @@ export const BitFieldInspector: React.FC<Props> = ({
   const gridCols = info.segments
     .map((seg) => {
       const widthBits = seg.msb - seg.lsb + 1;
-      const minPx =
-        widthBits === 1
-          ? 42
-          : seg.name.length >= 6 || widthBits <= 3
-            ? 94
-            : widthBits <= 5
-              ? 82
-              : 94;
+      const rangeText = seg.msb === seg.lsb ? `${seg.msb}` : `${seg.msb}:${seg.lsb}`;
+      const headerMinPx = Math.ceil((seg.name.length + rangeText.length + 2) * 6.4) + 20;
+      const bitsMinPx = Math.ceil(widthBits * 7.2) + 12;
+      const minPx = Math.max(64, headerMinPx, bitsMinPx);
       return `minmax(${minPx}px, ${widthBits}fr)`;
     })
     .join(' ');
 
   return (
-    <div
-      className="flex h-full min-h-0 min-w-0 flex-col justify-between gap-2 overflow-hidden rounded-md border p-2.5"
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-subtle)',
-      }}
-    >
+    <div className="eda-panel flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
       {/* Cabecera */}
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-1.5">
+      <div
+        className="eda-rail flex min-h-10 shrink-0 min-w-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5"
+        style={{ borderColor: 'var(--border-subtle)' }}
+      >
+        <div className="flex min-w-0 items-center gap-2">
           <Binary className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-          <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
-            Inspector de Bits (32-bit)
+          <span
+            className="font-mono-tech whitespace-nowrap text-xs font-bold uppercase tracking-wider"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            Inspector de Bits
           </span>
           <span
-            className="font-mono-tech shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold"
+            className="font-mono-tech shrink-0 rounded border px-1.5 py-0.5 text-xs font-semibold leading-tight"
             style={{
               backgroundColor: 'var(--accent-soft)',
               borderColor: 'var(--border-active)',
-              color: 'var(--accent)',
+              color: 'var(--text-primary)',
             }}
           >
-            Formato {info.format}
+            Fmt {info.format}
           </span>
-          <span className="font-mono-tech truncate text-[11px] font-semibold" style={{ color: 'var(--signal-ok)' }}>
+          <span
+            className="font-mono-tech truncate text-xs font-semibold"
+            style={{ color: 'var(--text-primary)' }}
+            title={renderInstructionInline(instruction, RV32I_ISA)}
+          >
             {renderInstructionInline(instruction, RV32I_ISA)}
           </span>
         </div>
 
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="font-mono-tech hidden whitespace-nowrap text-[10px] sm:inline" style={{ color: 'var(--text-secondary)' }}>
+        <div className="flex min-w-0 shrink-0 items-center gap-2">
+          <span
+            className="font-mono-tech hidden whitespace-nowrap text-xs sm:inline"
+            style={{ color: 'var(--text-secondary)' }}
+          >
             0x{instruction.address.toString(16).toUpperCase().padStart(4, '0')} · {info.hex}
           </span>
           {instructions.length > 0 && (
@@ -97,7 +110,7 @@ export const BitFieldInspector: React.FC<Props> = ({
               aria-label="Seleccionar instrucción para inspeccionar bits"
               value={selectedIndex}
               onChange={(e) => onSelectIndex(Number(e.target.value))}
-              className="eda-select font-mono-tech h-6 max-w-[185px] truncate px-1.5 text-[10.5px]"
+              className="eda-select font-mono-tech h-7 max-w-[196px] truncate px-2 text-xs"
             >
               {instructions.map((ins, idx) => (
                 <option key={`${ins.address}-${idx}`} value={idx}>
@@ -109,10 +122,13 @@ export const BitFieldInspector: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Barra proporcional de 32 bits (31..0) */}
-      <div className="min-w-0 overflow-x-auto pb-0.5">
+      {/* Pista del analizador de bits + resumen */}
+      <div
+        className="flex min-h-0 min-w-0 flex-1 items-stretch overflow-x-auto"
+        style={{ backgroundColor: 'var(--bg-editor)' }}
+      >
         <div
-          className="grid w-full gap-1"
+          className="grid min-h-full w-full min-w-0 divide-x divide-[var(--border-subtle)]"
           style={{ gridTemplateColumns: gridCols }}
         >
           {info.segments.map((seg, idx) => {
@@ -124,31 +140,38 @@ export const BitFieldInspector: React.FC<Props> = ({
                 key={`${seg.name}-${idx}`}
                 style={{
                   backgroundColor: palette.bg,
-                  borderColor: palette.border,
+                  ['--seg-border' as string]: palette.border,
                 }}
-                className="flex min-w-0 flex-col justify-between overflow-hidden rounded border px-1.5 py-1"
+                className="flex min-w-0 flex-col justify-between px-1.5 py-2 transition-[box-shadow] duration-[150ms] ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:[box-shadow:inset_0_0_0_1px_var(--seg-border)] motion-reduce:transition-none"
                 title={`${seg.name} [${rangeText}] (${widthBits}b): ${seg.bits} · ${seg.meaning}`}
               >
-                <div className="flex items-center justify-between gap-0.5 text-[9.5px]">
-                  <span className="font-mono-tech shrink-0 font-bold" style={{ color: palette.text }}>
-                    {seg.name}
+                <div className="flex items-center justify-between gap-1 text-xs leading-tight">
+                  <span className="flex min-w-0 items-center gap-1">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: palette.text }}
+                    />
+                    <span className="font-mono-tech truncate font-bold" style={{ color: 'var(--text-primary)' }}>
+                      {seg.name}
+                    </span>
                   </span>
-                  <span className="font-mono-tech shrink-0 text-[9px] opacity-80" style={{ color: 'var(--text-secondary)' }}>
+                  <span className="font-mono-tech shrink-0" style={{ color: 'var(--text-secondary)' }}>
                     [{rangeText}]
                   </span>
                 </div>
                 <div
-                  className="font-mono-tech my-1 truncate text-center text-[11px] font-bold tracking-wide"
+                  className="font-mono-tech my-1.5 truncate text-center text-xs font-bold tracking-wider"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   {seg.bits}
                 </div>
                 <div
-                  className="font-mono-tech flex items-center justify-between gap-1 text-[9.5px]"
+                  className="font-mono-tech flex items-center justify-between gap-1 text-xs leading-tight"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   <span className="shrink-0">d:{seg.value}</span>
-                  <span className="truncate opacity-85">
+                  <span className="truncate">
                     {seg.meaning.startsWith(`${seg.name} = `)
                       ? seg.meaning.slice(seg.name.length + 3)
                       : seg.meaning}
@@ -162,9 +185,8 @@ export const BitFieldInspector: React.FC<Props> = ({
 
       {/* Resumen numérico compacto */}
       <div
-        className="font-mono-tech flex flex-wrap items-center gap-x-3 gap-y-0.5 rounded border px-2 py-1 text-[10.5px]"
+        className="eda-rail font-mono-tech flex min-h-8 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t px-3 py-1.5 text-xs"
         style={{
-          backgroundColor: 'var(--bg-elevated)',
           borderColor: 'var(--border-subtle)',
           color: 'var(--text-secondary)',
         }}

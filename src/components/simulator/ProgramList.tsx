@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ListOrdered } from 'lucide-react';
 import { labelsByAddress, Program } from '../../core/ir';
 import { RV32I_ISA } from '../../core/isa/rv32iSpec';
@@ -14,6 +14,40 @@ interface Props {
   pipeSnap: PipelineSnapshot;
   singleSnap: SingleCycleSnapshot;
 }
+
+const StagePill: React.FC<{ stage: StageBadgeKind }> = ({ stage }) => {
+  const [entered, setEntered] = useState(false);
+  const sty = STAGE_STYLE_MAP[stage];
+  const reduceMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => setEntered(true));
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-xs font-bold leading-none tabular-nums"
+      style={{
+        backgroundColor: sty.bg,
+        borderColor: sty.border,
+        color: 'var(--text-primary)',
+        opacity: entered ? 1 : 0,
+        transform: reduceMotion || entered ? 'scale(1)' : 'scale(0.94)',
+        transition: 'transform 150ms var(--ease-out), opacity 150ms var(--ease-out)',
+      }}
+    >
+      <span
+        aria-hidden="true"
+        className="h-1.5 w-1.5 shrink-0 rounded-full"
+        style={{ backgroundColor: sty.color }}
+      />
+      <span>{stage}</span>
+    </span>
+  );
+};
 
 export const ProgramList: React.FC<Props> = ({ program, mode, pipeSnap, singleSnap }) => {
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -39,30 +73,25 @@ export const ProgramList: React.FC<Props> = ({ program, mode, pipeSnap, singleSn
 
   return (
     <aside
-      className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-md border"
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-subtle)',
-      }}
+      className="eda-panel flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden"
       aria-label="Programa ensamblado"
     >
       <div
-        className="flex h-8 shrink-0 items-center justify-between border-b px-2.5"
-        style={{
-          backgroundColor: 'var(--bg-elevated)',
-          borderColor: 'var(--border-subtle)',
-        }}
+        className="eda-rail flex h-9 shrink-0 items-center justify-between border-b px-3 py-1.5"
+        style={{ borderColor: 'var(--border-subtle)' }}
       >
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <ListOrdered className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-          <span className="font-mono-tech text-[10.5px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+          <span
+            className="font-mono-tech text-xs font-bold uppercase tracking-wider"
+            style={{ color: 'var(--text-primary)' }}
+          >
             Programa
           </span>
         </div>
         <span
-          className="font-mono-tech rounded border px-1.5 py-0.5 text-[9.5px]"
+          className="eda-well font-mono-tech rounded border px-2 py-0.5 text-xs tabular-nums"
           style={{
-            backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
             color: 'var(--text-secondary)',
           }}
@@ -71,7 +100,7 @@ export const ProgramList: React.FC<Props> = ({ program, mode, pipeSnap, singleSn
         </span>
       </div>
 
-      <div ref={listRef} className="font-mono-tech min-h-0 flex-1 space-y-0.5 overflow-y-auto p-1.5">
+      <div ref={listRef} className="font-mono-tech min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2 tabular-nums">
         {program.instructions.map((ins, idx) => {
           const pills: StageBadgeKind[] = [];
           if (mode === 'pipelined') {
@@ -104,26 +133,25 @@ export const ProgramList: React.FC<Props> = ({ program, mode, pipeSnap, singleSn
             <div key={`${ins.address}-${idx}`} data-pc={ins.address}>
               {label && (
                 <div
-                  className="px-1.5 pt-1 text-[9.5px] font-semibold"
-                  style={{ color: 'var(--stage-id)' }}
+                  className="px-2 pt-1.5 pb-0.5 text-xs font-semibold"
+                  style={{ color: 'var(--accent)' }}
                 >
                   {label}:
                 </div>
               )}
               <div
-                className="flex items-center justify-between gap-1.5 rounded border px-1.5 py-1 text-[10.5px] transition-all duration-150"
+                className="flex min-h-[28px] items-center justify-between gap-2 rounded border px-2 py-1.5 text-xs"
                 style={{
                   backgroundColor: primaryStyle ? primaryStyle.bg : 'transparent',
                   borderColor: primaryStyle ? primaryStyle.border : 'transparent',
-                  borderLeftWidth: primaryStyle ? '2.5px' : '1px',
-                  borderLeftColor: primaryStyle ? primaryStyle.color : 'transparent',
+                  transition: 'background-color 150ms var(--ease-out), border-color 150ms var(--ease-out)',
                 }}
                 title={`${addrHex}  ${asmText}`}
               >
-                <div className="flex min-w-0 items-center gap-1.5">
+                <div className="flex min-w-0 items-center gap-2">
                   <span
-                    className="shrink-0 text-[10px]"
-                    style={{ color: primaryStyle ? primaryStyle.color : 'var(--text-muted)' }}
+                    className="shrink-0 text-xs"
+                    style={{ color: primaryStyle ? 'var(--text-primary)' : 'var(--text-muted)' }}
                   >
                     {addrHex}
                   </span>
@@ -136,23 +164,10 @@ export const ProgramList: React.FC<Props> = ({ program, mode, pipeSnap, singleSn
                 </div>
 
                 {pills.length > 0 && (
-                  <div className="flex shrink-0 items-center gap-0.5">
-                    {pills.map((stage, pIdx) => {
-                      const sty = STAGE_STYLE_MAP[stage];
-                      return (
-                        <span
-                          key={`${stage}-${pIdx}`}
-                          className="rounded border px-1 py-px text-[8.5px] font-bold leading-none"
-                          style={{
-                            backgroundColor: sty.bg,
-                            borderColor: sty.border,
-                            color: sty.color,
-                          }}
-                        >
-                          {stage}
-                        </span>
-                      );
-                    })}
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {pills.map((stage, pIdx) => (
+                      <StagePill key={`${stage}-${pIdx}`} stage={stage} />
+                    ))}
                   </div>
                 )}
               </div>

@@ -12,7 +12,7 @@ interface Props {
 export const PipelineGantt: React.FC<Props> = ({ rows, currentCycle, maxCycle, onSelectCycle }) => {
   if (rows.length === 0) {
     return (
-      <div className="font-mono-tech p-4 text-xs" style={{ color: 'var(--text-muted)' }}>
+      <div className="eda-well font-mono-tech flex h-full items-center p-4 text-xs" style={{ color: 'var(--text-muted)' }}>
         Avanza al menos 1 ciclo en modo Segmentado para ver el diagrama de Gantt.
       </div>
     );
@@ -22,17 +22,20 @@ export const PipelineGantt: React.FC<Props> = ({ rows, currentCycle, maxCycle, o
   const cycles = Array.from({ length: totalCols }, (_, i) => i);
 
   return (
-    <div className="h-full min-h-0 w-full min-w-0 overflow-auto" style={{ backgroundColor: 'var(--bg-editor)' }}>
-      <table className="font-mono-tech w-full border-collapse text-[10.5px]">
+    <div
+      className="h-full min-h-0 w-full min-w-0 overflow-auto"
+      style={{ backgroundColor: 'var(--bg-editor)' }}
+    >
+      <table className="font-mono-tech w-full border-separate border-spacing-0 text-xs tabular-nums">
         <thead>
           <tr style={{ backgroundColor: 'var(--bg-elevated)' }}>
             <th
-              className="sticky left-0 top-0 z-20 border-b border-r px-2.5 py-1 text-left font-semibold"
+              className="sticky left-0 top-0 z-20 border-b border-r px-3 py-2 text-left font-semibold"
               style={{
                 backgroundColor: 'var(--bg-elevated)',
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-secondary)',
-                minWidth: '215px',
+                minWidth: '230px',
               }}
             >
               PC · Instrucción
@@ -42,17 +45,28 @@ export const PipelineGantt: React.FC<Props> = ({ rows, currentCycle, maxCycle, o
               return (
                 <th
                   key={c}
-                  onClick={() => onSelectCycle?.(c)}
-                  className={`sticky top-0 z-10 border-b border-r px-1 py-1 text-center font-semibold ${onSelectCycle ? 'cursor-pointer hover:opacity-90' : ''}`}
+                  className="sticky top-0 z-10 border-b border-r p-0 text-center font-semibold"
                   style={{
                     borderColor: 'var(--border-subtle)',
-                    backgroundColor: isCurrent ? 'var(--stage-if-bg)' : 'var(--bg-elevated)',
-                    color: isCurrent ? 'var(--stage-if)' : 'var(--text-secondary)',
-                    boxShadow: isCurrent ? 'inset 0 -2px 0 var(--stage-if)' : undefined,
-                    minWidth: '42px',
+                    backgroundColor: isCurrent ? 'var(--accent-soft)' : 'var(--bg-elevated)',
+                    color: isCurrent ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    boxShadow: isCurrent ? 'inset 0 -2px 0 var(--accent)' : undefined,
+                    minWidth: '64px',
                   }}
                 >
-                  C{c}
+                  {onSelectCycle ? (
+                    <button
+                      type="button"
+                      onClick={() => onSelectCycle(c)}
+                      className="h-full w-full cursor-pointer px-2 py-2 font-semibold hover:bg-[var(--bg-hover)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+                      style={{ transition: 'background-color 150ms var(--ease-out), transform 150ms var(--ease-out)' }}
+                      title={`Ir al ciclo C${c}`}
+                    >
+                      C{c}
+                    </button>
+                  ) : (
+                    <span className="block px-2 py-2">C{c}</span>
+                  )}
                 </th>
               );
             })}
@@ -62,7 +76,7 @@ export const PipelineGantt: React.FC<Props> = ({ rows, currentCycle, maxCycle, o
           {rows.slice(0, 60).map((row) => (
             <tr key={row.seqId}>
               <td
-                className="sticky left-0 z-10 whitespace-nowrap border-b border-r px-2.5 py-0.5"
+                className="sticky left-0 z-10 whitespace-nowrap border-b border-r px-3 py-1.5"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -81,24 +95,58 @@ export const PipelineGantt: React.FC<Props> = ({ rows, currentCycle, maxCycle, o
                 return (
                   <td
                     key={c}
-                    onClick={() => onSelectCycle?.(c)}
-                    className={`border-b border-r p-0.5 text-center ${onSelectCycle ? 'cursor-pointer' : ''}`}
+                    className="border-b border-r p-1.5 text-center"
                     style={{
                       borderColor: 'var(--border-subtle)',
                       backgroundColor: isCurrent ? 'var(--accent-soft)' : undefined,
                     }}
                   >
                     {st && sty ? (
-                      <span
-                        className="block rounded border px-1 py-px text-[9.5px] font-bold"
-                        style={{
-                          backgroundColor: sty.bg,
-                          color: sty.color,
-                          borderColor: sty.border,
-                        }}
-                      >
-                        {st}
-                      </span>
+                      onSelectCycle ? (
+                        <button
+                          type="button"
+                          onClick={() => onSelectCycle(c)}
+                          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded border px-1.5 py-0.5 text-xs font-bold leading-none hover:brightness-110 active:scale-[0.96] motion-reduce:transition-none motion-reduce:active:scale-100"
+                          style={{
+                            backgroundColor: sty.bg,
+                            color: 'var(--text-primary)',
+                            borderColor: sty.border,
+                            transition: 'transform 150ms var(--ease-out), filter 150ms var(--ease-out)',
+                          }}
+                          title={`Ciclo C${c}: ${sty.label}`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="h-1.5 w-1.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: sty.color }}
+                          />
+                          <span>{st}</span>
+                        </button>
+                      ) : (
+                        <span
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded border px-1.5 py-0.5 text-xs font-bold leading-none"
+                          style={{
+                            backgroundColor: sty.bg,
+                            color: 'var(--text-primary)',
+                            borderColor: sty.border,
+                          }}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="h-1.5 w-1.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: sty.color }}
+                          />
+                          <span>{st}</span>
+                        </span>
+                      )
+                    ) : onSelectCycle ? (
+                      <button
+                        type="button"
+                        onClick={() => onSelectCycle(c)}
+                        className="block h-5 w-full cursor-pointer rounded hover:bg-[var(--bg-hover)] motion-reduce:transition-none"
+                        style={{ transition: 'background-color 150ms var(--ease-out)' }}
+                        aria-label={`Seleccionar ciclo C${c}`}
+                      />
                     ) : null}
                   </td>
                 );

@@ -56,13 +56,13 @@ export const STAGE_STYLE_MAP: Record<StageBadgeKind, StageStyleSpec> = {
   STALL: {
     color: 'var(--signal-stall)',
     bg: 'var(--signal-stall-bg)',
-    border: 'rgba(245, 158, 11, 0.45)',
+    border: 'var(--signal-stall-border)',
     label: 'Load-Use Stall',
   },
   FLUSH: {
     color: 'var(--signal-flush)',
     bg: 'var(--signal-flush-bg)',
-    border: 'rgba(244, 63, 94, 0.45)',
+    border: 'var(--signal-flush-border)',
     label: 'Branch Flush',
   },
 };

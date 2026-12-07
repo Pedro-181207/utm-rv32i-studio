@@ -90,14 +90,19 @@ export const CodeEditor: React.FC<Props> = ({
           height: '100%',
           backgroundColor: 'var(--bg-editor)',
           color: 'var(--text-primary)',
-          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
-          fontSize: '12px',
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
+          fontSize: '12.5px',
           fontVariantNumeric: 'tabular-nums',
+        },
+        '&.cm-focused': {
+          outline: 'none',
         },
         '.cm-scroller': {
           overflow: 'auto',
-          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
-          lineHeight: '1.55',
+          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
+          fontSize: '12.5px',
+          fontVariantNumeric: 'tabular-nums',
+          lineHeight: '1.58',
         },
         '.cm-content': {
           padding: '8px 0',
@@ -107,14 +112,19 @@ export const CodeEditor: React.FC<Props> = ({
           backgroundColor: 'var(--bg-surface)',
           color: 'var(--text-muted)',
           borderRight: '1px solid var(--border-subtle)',
-          minWidth: '42px',
+          minWidth: '44px',
+          fontSize: '12px',
+          fontVariantNumeric: 'tabular-nums',
+        },
+        '.cm-lineNumbers .cm-gutterElement': {
+          padding: '0 8px 0 6px',
         },
         '.cm-activeLineGutter': {
           backgroundColor: 'var(--bg-elevated)',
           color: 'var(--text-primary)',
         },
         '.cm-activeLine': {
-          backgroundColor: 'rgba(148, 163, 184, 0.06)',
+          backgroundColor: 'rgba(148, 163, 184, 0.07)',
         },
         '.cm-cursor': {
           borderLeftColor: 'var(--accent)',
@@ -124,19 +134,19 @@ export const CodeEditor: React.FC<Props> = ({
         },
         '.cm-line-error': {
           backgroundColor: 'var(--signal-flush-bg) !important',
-          borderLeft: '3px solid var(--signal-flush)',
+          boxShadow: 'inset 3px 0 0 var(--signal-flush)',
         },
         '.cm-line-active': {
           backgroundColor: 'var(--stage-mem-bg) !important',
-          borderLeft: '3px solid var(--stage-mem)',
+          boxShadow: 'inset 3px 0 0 var(--stage-mem)',
         },
         '.cm-line-hazard-prod': {
           backgroundColor: 'var(--signal-fwd-bg) !important',
-          borderLeft: '3px solid var(--signal-fwd)',
+          boxShadow: 'inset 3px 0 0 var(--signal-fwd)',
         },
         '.cm-line-hazard-cons': {
           backgroundColor: 'var(--signal-stall-bg) !important',
-          borderLeft: '3px solid var(--signal-stall)',
+          boxShadow: 'inset 3px 0 0 var(--signal-stall)',
         },
       }),
     [],

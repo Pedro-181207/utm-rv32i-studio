@@ -18,8 +18,33 @@ import { TargetIsaId } from '../../core/compilerHub';
 import { STUDIO_EXAMPLES } from '../../core/examples';
 import { CHRISTMAS_TRACKS } from '../../audio/chiptuneSynth';
 import { THEMES, ThemeId } from '../../theme/themes';
+import { SegmentedControl, SegmentedOption } from '../ui/SegmentedControl';
 
 export type WorkspaceView = 'translator' | 'simulator' | 'split';
+
+const VIEW_OPTIONS: readonly SegmentedOption<WorkspaceView>[] = [
+  {
+    id: 'translator',
+    label: 'Compilador & Traductor',
+    shortLabel: 'Compilador',
+    title: 'Compilador & Traductor (C / ASM / BIN / VHDL)',
+    icon: <FileCode2 className="h-3.5 w-3.5 shrink-0" />,
+  },
+  {
+    id: 'simulator',
+    label: 'Simulador Datapath',
+    shortLabel: 'Simulador',
+    title: 'Simulador Datapath RV32I',
+    icon: <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />,
+  },
+  {
+    id: 'split',
+    label: 'Vista Dividida',
+    shortLabel: 'Dividida',
+    title: 'Vista Dividida (Compilador + Simulador)',
+    icon: <Columns2 className="h-3.5 w-3.5 shrink-0" />,
+  },
+];
 
 interface Props {
   isa: TargetIsaId;
@@ -57,13 +82,7 @@ export const Header: React.FC<Props> = ({
   onAudioVolumeChange,
 }) => {
   return (
-    <header
-      className="flex h-12 w-full min-w-0 shrink-0 flex-nowrap items-center gap-1.5 overflow-hidden border-b px-2.5"
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-subtle)',
-      }}
-    >
+    <header className="eda-rail flex h-12 w-full min-w-0 shrink-0 flex-nowrap items-center gap-1.5 overflow-hidden border-b px-2.5">
       {/* Marca técnica compacta */}
       <div className="flex shrink-0 items-center gap-2 pr-1">
         <div
@@ -72,12 +91,13 @@ export const Header: React.FC<Props> = ({
             backgroundColor: 'var(--accent-soft)',
             borderColor: 'var(--border-active)',
             color: 'var(--accent)',
+            boxShadow: 'var(--shadow-well)',
           }}
         >
           <Cpu className="h-3.5 w-3.5" />
         </div>
         <span
-          className="whitespace-nowrap text-[12.5px] font-semibold tracking-tight 2xl:text-[13px]"
+          className="whitespace-nowrap text-[13px] font-semibold tracking-tight"
           style={{ color: 'var(--text-primary)' }}
         >
           UTM · RV32I Studio
@@ -87,10 +107,10 @@ export const Header: React.FC<Props> = ({
       <div className="h-4 w-px shrink-0" style={{ backgroundColor: 'var(--border-subtle)' }} />
 
       {/* Selector de ISA */}
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1.5">
         <label
           htmlFor="isa-selector"
-          className="font-mono-tech text-[10px] font-semibold uppercase tracking-wider"
+          className="font-mono-tech text-xs font-semibold uppercase tracking-wider"
           style={{ color: 'var(--text-muted)' }}
         >
           ISA
@@ -99,7 +119,7 @@ export const Header: React.FC<Props> = ({
           id="isa-selector"
           value={isa}
           onChange={(e) => onIsaChange(e.target.value as TargetIsaId)}
-          className="eda-select h-7 w-[152px] truncate px-1.5 text-[11px] font-medium 2xl:w-[205px]"
+          className="eda-select h-7 w-[144px] truncate px-2 text-xs font-medium 2xl:w-[205px]"
           title="Seleccionar arquitectura objetivo (Mini-C, Multi-C o RV32I Directo)"
         >
           <optgroup label="Mini-C &amp; RV32I Directo (UTM)">
@@ -117,47 +137,13 @@ export const Header: React.FC<Props> = ({
       <div className="min-w-1 flex-1" />
 
       {/* Control segmentado de vistas */}
-      <div
-        className="flex shrink-0 items-center gap-0.5 rounded-md border p-0.5"
-        style={{
-          backgroundColor: 'var(--bg-app)',
-          borderColor: 'var(--border-subtle)',
-        }}
-        role="tablist"
-        aria-label="Modo de vista"
-      >
-        {(
-          [
-            { id: 'translator', label: 'Compilador & Traductor', icon: FileCode2 },
-            { id: 'simulator', label: 'Simulador Datapath', icon: SlidersHorizontal },
-            { id: 'split', label: 'Vista Dividida', icon: Columns2 },
-          ] as const
-        ).map((tab) => {
-          const Icon = tab.icon;
-          const active = view === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => onViewChange(tab.id)}
-              className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-2 py-1 text-[11px] font-medium transition-all"
-              style={{
-                backgroundColor: active ? 'var(--bg-elevated)' : 'transparent',
-                color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                boxShadow: active ? 'inset 0 0 0 1px var(--border-active)' : 'none',
-              }}
-            >
-              <Icon
-                className="h-3.5 w-3.5 shrink-0"
-                style={{ color: active ? 'var(--accent)' : 'var(--text-muted)' }}
-              />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedControl
+        options={VIEW_OPTIONS}
+        value={view}
+        onChange={onViewChange}
+        ariaLabel="Modo de vista"
+        size="md"
+      />
 
       <div className="min-w-1 flex-1" />
 
@@ -170,7 +156,7 @@ export const Header: React.FC<Props> = ({
           title="Cargar programa de ejemplo"
           value={selectedExampleId}
           onChange={(e) => onSelectExample(e.target.value)}
-          className="eda-select h-7 w-[138px] truncate px-1.5 text-[11px] font-medium 2xl:w-[215px]"
+          className="eda-select h-7 w-[128px] truncate px-2 text-xs font-medium 2xl:w-[215px]"
         >
           <option value="">Ejemplos…</option>
           {STUDIO_EXAMPLES.map((ex) => (
@@ -190,7 +176,7 @@ export const Header: React.FC<Props> = ({
           title="Cambiar tema visual"
           value={theme}
           onChange={(e) => onThemeChange(e.target.value as ThemeId)}
-          className="eda-select h-7 w-[138px] truncate px-1.5 text-[11px] font-medium 2xl:w-[172px]"
+          className="eda-select h-7 w-[128px] truncate px-2 text-xs font-medium 2xl:w-[172px]"
         >
           {THEMES.map((t) => (
             <option key={t.id} value={t.id}>
@@ -203,19 +189,21 @@ export const Header: React.FC<Props> = ({
       {/* Mini-reproductor 8-bit integrado en tema Navidad (apagado por defecto) */}
       {theme === 'christmas' && (
         <div
-          className="flex h-7 shrink-0 items-center gap-1 rounded-md border px-1.5 text-[11px]"
+          className="eda-well flex h-7 shrink-0 items-center gap-1 px-1.5 text-xs"
           style={{
-            backgroundColor: 'var(--bg-elevated)',
             borderColor: audioPlaying ? 'var(--border-active)' : 'var(--border-subtle)',
             color: 'var(--text-primary)',
           }}
           title={`Sintetizador 8-bit: ${CHRISTMAS_TRACKS[audioTrackIdx].name}`}
         >
-          <Music className="h-3 w-3 shrink-0" style={{ color: 'var(--accent)' }} />
+          <Music
+            className="h-3.5 w-3.5 shrink-0"
+            style={{ color: audioPlaying ? 'var(--accent)' : 'var(--text-muted)' }}
+          />
           <button
             type="button"
             onClick={onToggleAudio}
-            className="rounded p-0.5 transition-opacity hover:opacity-80"
+            className="eda-keycap flex h-5 w-5 cursor-pointer items-center justify-center p-0"
             title={audioPlaying ? 'Pausar villancico 8-bit' : 'Reproducir villancico 8-bit'}
             aria-label={audioPlaying ? 'Pausar villancico' : 'Reproducir villancico'}
           >
@@ -224,22 +212,22 @@ export const Header: React.FC<Props> = ({
           <button
             type="button"
             onClick={onNextTrack}
-            className="rounded p-0.5 transition-opacity hover:opacity-80"
+            className="eda-keycap flex h-5 w-5 cursor-pointer items-center justify-center p-0"
             title={`Siguiente melodía (${CHRISTMAS_TRACKS[audioTrackIdx].name})`}
             aria-label="Siguiente melodía"
           >
             <SkipForward className="h-3 w-3" />
           </button>
           <span
-            className="font-mono-tech hidden max-w-[105px] truncate text-[10px] 2xl:inline"
+            className="font-mono-tech hidden max-w-[116px] truncate text-xs 2xl:inline"
             style={{ color: 'var(--text-secondary)' }}
           >
             {CHRISTMAS_TRACKS[audioTrackIdx].name}
           </span>
           {audioVolume === 0 ? (
-            <VolumeX className="h-3 w-3 shrink-0" style={{ color: 'var(--text-muted)' }} />
+            <VolumeX className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--text-muted)' }} />
           ) : (
-            <Volume2 className="h-3 w-3 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+            <Volume2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--text-secondary)' }} />
           )}
           <input
             type="range"
@@ -259,7 +247,7 @@ export const Header: React.FC<Props> = ({
       <button
         type="button"
         onClick={onOpenGuide}
-        className="eda-btn flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap px-2 text-[11px] font-medium"
+        className="eda-btn flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-2.5 text-xs font-medium"
       >
         <BookOpen className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
         <span>Guía / Emuladores</span>

@@ -1,44 +1,51 @@
 @import "tailwindcss";
 
+:root {
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-app: #090B10;
-  --bg-surface: #111622;
-  --bg-elevated: #171E2E;
-  --bg-editor: #0B0E16;
-  --bg-hover: #1E273B;
+  --bg-app: #0C0D0F;
+  --bg-surface: #15171B;
+  --bg-elevated: #1D2026;
+  --bg-editor: #0A0B0D;
+  --bg-hover: #262A32;
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.15);
-  --border-active: rgba(96, 165, 250, 0.48);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-active: rgba(251, 146, 60, 0.62);
 
-  --text-primary: #EDF2F9;
-  --text-secondary: #94A3B8;
-  --text-muted: #5C6B82;
+  --text-primary: #F3F4F6;
+  --text-secondary: #B4BCC8;
+  --text-muted: #8E98A8;
 
-  --accent: #60A5FA;
-  --accent-hover: #93C5FD;
-  --accent-soft: rgba(96, 165, 250, 0.14);
-  --accent-fg: #090B10;
+  --accent: #FB923C;
+  --accent-hover: #FDBA74;
+  --accent-soft: rgba(251, 146, 60, 0.15);
+  --accent-fg: #0C0D0F;
 
-  --cta-bg: rgba(96, 165, 250, 0.16);
-  --cta-bg-hover: rgba(96, 165, 250, 0.26);
-  --cta-border: rgba(96, 165, 250, 0.45);
-  --cta-text: #DBEAFE;
+  --cta-bg: #F97316;
+  --cta-bg-hover: #FB923C;
+  --cta-border: #FDBA74;
+  --cta-text: #0C0D0F;
 
   /* Paleta semántica uniforme por etapa del pipeline */
   --stage-if: #60A5FA;
   --stage-if-bg: rgba(96, 165, 250, 0.14);
   --stage-if-border: rgba(96, 165, 250, 0.42);
 
-  --stage-id: #A78BFA;
-  --stage-id-bg: rgba(167, 139, 250, 0.14);
-  --stage-id-border: rgba(167, 139, 250, 0.42);
+  --stage-id: #C084FC;
+  --stage-id-bg: rgba(192, 132, 252, 0.14);
+  --stage-id-border: rgba(192, 132, 252, 0.42);
 
-  --stage-ex: #F59E0B;
-  --stage-ex-bg: rgba(245, 158, 11, 0.14);
-  --stage-ex-border: rgba(245, 158, 11, 0.42);
+  --stage-ex: #FBBF24;
+  --stage-ex-bg: rgba(251, 191, 36, 0.14);
+  --stage-ex-border: rgba(251, 191, 36, 0.44);
 
   --stage-mem: #34D399;
   --stage-mem-bg: rgba(52, 211, 153, 0.14);
@@ -53,131 +60,150 @@
   --signal-ok-bg: rgba(52, 211, 153, 0.14);
   --signal-fwd: #22D3EE;
   --signal-fwd-bg: rgba(34, 211, 238, 0.15);
-  --signal-stall: #F59E0B;
-  --signal-stall-bg: rgba(245, 158, 11, 0.16);
-  --signal-flush: #F43F5E;
-  --signal-flush-bg: rgba(244, 63, 94, 0.16);
-  --signal-wire-idle: #263248;
+  --signal-stall: #FBBF24;
+  --signal-stall-bg: rgba(251, 191, 36, 0.16);
+  --signal-stall-border: rgba(251, 191, 36, 0.48);
+  --signal-flush: #FB7185;
+  --signal-flush-bg: rgba(251, 113, 133, 0.16);
+  --signal-flush-border: rgba(251, 113, 133, 0.48);
+  --signal-wire-idle: #2A303C;
 
   /* Retícula CAD */
-  --cad-grid-minor: rgba(148, 163, 184, 0.045);
-  --cad-grid-major: rgba(148, 163, 184, 0.10);
+  --cad-grid-minor: rgba(180, 188, 200, 0.045);
+  --cad-grid-major: rgba(180, 188, 200, 0.095);
 
   /* Sintaxis CodeMirror */
-  --syn-kw: #A78BFA;
+  --syn-kw: #C084FC;
   --syn-ins: #60A5FA;
   --syn-reg: #34D399;
-  --syn-num: #F59E0B;
-  --syn-lbl: #E2E8F0;
-  --syn-com: #5C6B82;
+  --syn-num: #FBBF24;
+  --syn-lbl: #F3F4F6;
+  --syn-com: #8E98A8;
   --syn-str: #22D3EE;
+
+  /* Profundidad y bisel de instrumento */
+  --bevel-top: rgba(255, 255, 255, 0.07);
+  --bevel-bottom: rgba(0, 0, 0, 0.45);
+  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-well: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-key-active: inset 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg-app: #F1F4F9;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #E8EDF5;
-  --bg-editor: #F8FAFC;
-  --bg-hover: #DCE4F0;
+  --bg-app: #E4E7EC;
+  --bg-surface: #F8FAFC;
+  --bg-elevated: #EDF0F5;
+  --bg-editor: #FFFFFF;
+  --bg-hover: #DDE2EA;
 
-  --border-subtle: rgba(15, 23, 42, 0.11);
-  --border-strong: rgba(15, 23, 42, 0.22);
-  --border-active: rgba(37, 99, 235, 0.55);
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.24);
+  --border-active: rgba(174, 54, 10, 0.62);
 
-  --text-primary: #0B1220;
+  --text-primary: #0F172A;
   --text-secondary: #334155;
-  --text-muted: #64748B;
+  --text-muted: #475569;
 
-  --accent: #2563EB;
-  --accent-hover: #1D4ED8;
-  --accent-soft: rgba(37, 99, 235, 0.10);
+  --accent: #AE360A;
+  --accent-hover: #9A3412;
+  --accent-soft: rgba(194, 65, 12, 0.11);
   --accent-fg: #FFFFFF;
 
-  --cta-bg: #2563EB;
-  --cta-bg-hover: #1D4ED8;
-  --cta-border: #1D4ED8;
+  --cta-bg: #C2410C;
+  --cta-bg-hover: #9A3412;
+  --cta-border: #9A3412;
   --cta-text: #FFFFFF;
 
-  --stage-if: #2563EB;
-  --stage-if-bg: rgba(37, 99, 235, 0.12);
-  --stage-if-border: rgba(37, 99, 235, 0.42);
+  --stage-if: #1D4ED8;
+  --stage-if-bg: rgba(29, 78, 216, 0.11);
+  --stage-if-border: rgba(29, 78, 216, 0.42);
 
-  --stage-id: #7C3AED;
-  --stage-id-bg: rgba(124, 58, 237, 0.12);
-  --stage-id-border: rgba(124, 58, 237, 0.42);
+  --stage-id: #6D28D9;
+  --stage-id-bg: rgba(109, 40, 217, 0.11);
+  --stage-id-border: rgba(109, 40, 217, 0.42);
 
-  --stage-ex: #D97706;
-  --stage-ex-bg: rgba(217, 119, 6, 0.13);
-  --stage-ex-border: rgba(217, 119, 6, 0.45);
+  --stage-ex: #92400E;
+  --stage-ex-bg: rgba(180, 83, 9, 0.12);
+  --stage-ex-border: rgba(146, 64, 14, 0.42);
 
-  --stage-mem: #059669;
-  --stage-mem-bg: rgba(5, 150, 105, 0.12);
-  --stage-mem-border: rgba(5, 150, 105, 0.42);
+  --stage-mem: #065F46;
+  --stage-mem-bg: rgba(4, 120, 87, 0.11);
+  --stage-mem-border: rgba(6, 95, 70, 0.42);
 
-  --stage-wb: #0891B2;
-  --stage-wb-bg: rgba(8, 145, 178, 0.12);
-  --stage-wb-border: rgba(8, 145, 178, 0.42);
+  --stage-wb: #155E75;
+  --stage-wb-bg: rgba(14, 116, 144, 0.11);
+  --stage-wb-border: rgba(21, 94, 117, 0.42);
 
-  --signal-ok: #059669;
-  --signal-ok-bg: rgba(5, 150, 105, 0.12);
-  --signal-fwd: #0891B2;
-  --signal-fwd-bg: rgba(8, 145, 178, 0.12);
-  --signal-stall: #D97706;
-  --signal-stall-bg: rgba(217, 119, 6, 0.14);
-  --signal-flush: #E11D48;
-  --signal-flush-bg: rgba(225, 29, 72, 0.12);
-  --signal-wire-idle: #CBD5E1;
+  --signal-ok: #065F46;
+  --signal-ok-bg: rgba(4, 120, 87, 0.11);
+  --signal-fwd: #155E75;
+  --signal-fwd-bg: rgba(14, 116, 144, 0.11);
+  --signal-stall: #92400E;
+  --signal-stall-bg: rgba(180, 83, 9, 0.12);
+  --signal-stall-border: rgba(146, 64, 14, 0.42);
+  --signal-flush: #9F1239;
+  --signal-flush-bg: rgba(190, 18, 60, 0.11);
+  --signal-flush-border: rgba(159, 18, 57, 0.42);
+  --signal-wire-idle: #C1C7D0;
 
   --cad-grid-minor: rgba(15, 23, 42, 0.045);
   --cad-grid-major: rgba(15, 23, 42, 0.095);
 
   --syn-kw: #6D28D9;
   --syn-ins: #1D4ED8;
-  --syn-reg: #047857;
-  --syn-num: #B45309;
+  --syn-reg: #065F46;
+  --syn-num: #92400E;
   --syn-lbl: #0F172A;
-  --syn-com: #64748B;
-  --syn-str: #0E7490;
+  --syn-com: #475569;
+  --syn-str: #155E75;
+
+  --bevel-top: rgba(255, 255, 255, 0.85);
+  --bevel-bottom: rgba(15, 23, 42, 0.12);
+  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(15, 23, 42, 0.08);
+  --shadow-well: inset 0 1px 2px rgba(15, 23, 42, 0.09);
+  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(15, 23, 42, 0.12), 0 1px 1px rgba(15, 23, 42, 0.08);
+  --shadow-key-active: inset 0 1px 2px rgba(15, 23, 42, 0.18);
 }
 
 [data-theme="christmas"] {
   color-scheme: dark;
-  --bg-app: #07120E;
-  --bg-surface: #0C1C16;
-  --bg-elevated: #122820;
-  --bg-editor: #081510;
-  --bg-hover: #19352A;
+  --bg-app: #08110D;
+  --bg-surface: #0E1D17;
+  --bg-elevated: #152921;
+  --bg-editor: #060E0A;
+  --bg-hover: #1D382D;
 
-  --border-subtle: rgba(167, 243, 208, 0.10);
-  --border-strong: rgba(167, 243, 208, 0.20);
-  --border-active: rgba(52, 211, 153, 0.50);
+  --border-subtle: rgba(167, 243, 208, 0.11);
+  --border-strong: rgba(167, 243, 208, 0.22);
+  --border-active: rgba(52, 211, 153, 0.55);
 
   --text-primary: #ECFDF5;
-  --text-secondary: #9EC5B6;
-  --text-muted: #5F8576;
+  --text-secondary: #B0D8C8;
+  --text-muted: #82B09E;
 
   --accent: #34D399;
   --accent-hover: #6EE7B7;
-  --accent-soft: rgba(52, 211, 153, 0.14);
-  --accent-fg: #07120E;
+  --accent-soft: rgba(52, 211, 153, 0.15);
+  --accent-fg: #06100C;
 
-  --cta-bg: rgba(52, 211, 153, 0.16);
-  --cta-bg-hover: rgba(52, 211, 153, 0.26);
-  --cta-border: rgba(52, 211, 153, 0.45);
-  --cta-text: #D1FAE5;
+  --cta-bg: #34D399;
+  --cta-bg-hover: #6EE7B7;
+  --cta-border: #6EE7B7;
+  --cta-text: #06100C;
 
   --stage-if: #60A5FA;
   --stage-if-bg: rgba(96, 165, 250, 0.14);
   --stage-if-border: rgba(96, 165, 250, 0.42);
 
-  --stage-id: #A78BFA;
-  --stage-id-bg: rgba(167, 139, 250, 0.14);
-  --stage-id-border: rgba(167, 139, 250, 0.42);
+  --stage-id: #C084FC;
+  --stage-id-bg: rgba(192, 132, 252, 0.14);
+  --stage-id-border: rgba(192, 132, 252, 0.42);
 
-  --stage-ex: #F59E0B;
-  --stage-ex-bg: rgba(245, 158, 11, 0.14);
-  --stage-ex-border: rgba(245, 158, 11, 0.42);
+  --stage-ex: #FBBF24;
+  --stage-ex-bg: rgba(251, 191, 36, 0.14);
+  --stage-ex-border: rgba(251, 191, 36, 0.44);
 
   --stage-mem: #34D399;
   --stage-mem-bg: rgba(52, 211, 153, 0.14);
@@ -191,10 +217,12 @@
   --signal-ok-bg: rgba(52, 211, 153, 0.14);
   --signal-fwd: #22D3EE;
   --signal-fwd-bg: rgba(34, 211, 238, 0.15);
-  --signal-stall: #F59E0B;
-  --signal-stall-bg: rgba(245, 158, 11, 0.16);
-  --signal-flush: #F43F5E;
-  --signal-flush-bg: rgba(244, 63, 94, 0.16);
+  --signal-stall: #FBBF24;
+  --signal-stall-bg: rgba(251, 191, 36, 0.16);
+  --signal-stall-border: rgba(251, 191, 36, 0.48);
+  --signal-flush: #FB7185;
+  --signal-flush-bg: rgba(251, 113, 133, 0.16);
+  --signal-flush-border: rgba(251, 113, 133, 0.48);
   --signal-wire-idle: #214033;
 
   --cad-grid-minor: rgba(167, 243, 208, 0.04);
@@ -205,47 +233,54 @@
   --syn-reg: #4ADE80;
   --syn-num: #FDE047;
   --syn-lbl: #FEF3C7;
-  --syn-com: #5F8576;
+  --syn-com: #82B09E;
   --syn-str: #22D3EE;
+
+  --bevel-top: rgba(255, 255, 255, 0.07);
+  --bevel-bottom: rgba(0, 0, 0, 0.45);
+  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-well: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-key-active: inset 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="crt"] {
   color-scheme: dark;
-  --bg-app: #050906;
-  --bg-surface: #09110B;
-  --bg-elevated: #0E1A11;
-  --bg-editor: #040805;
-  --bg-hover: #142719;
+  --bg-app: #040805;
+  --bg-surface: #09120B;
+  --bg-elevated: #0F1D13;
+  --bg-editor: #030604;
+  --bg-hover: #172B1D;
 
-  --border-subtle: rgba(74, 222, 128, 0.14);
-  --border-strong: rgba(74, 222, 128, 0.28);
-  --border-active: rgba(74, 222, 128, 0.55);
+  --border-subtle: rgba(74, 222, 128, 0.15);
+  --border-strong: rgba(74, 222, 128, 0.30);
+  --border-active: rgba(74, 222, 128, 0.58);
 
-  --text-primary: #86EFAC;
-  --text-secondary: #4ADE80;
-  --text-muted: #267844;
+  --text-primary: #A7F3C0;
+  --text-secondary: #6EE798;
+  --text-muted: #4FB573;
 
   --accent: #4ADE80;
   --accent-hover: #86EFAC;
-  --accent-soft: rgba(74, 222, 128, 0.14);
+  --accent-soft: rgba(74, 222, 128, 0.15);
   --accent-fg: #040805;
 
-  --cta-bg: rgba(74, 222, 128, 0.15);
-  --cta-bg-hover: rgba(74, 222, 128, 0.25);
-  --cta-border: rgba(74, 222, 128, 0.48);
-  --cta-text: #DCFCE7;
+  --cta-bg: #4ADE80;
+  --cta-bg-hover: #86EFAC;
+  --cta-border: #86EFAC;
+  --cta-text: #040805;
 
   --stage-if: #60A5FA;
-  --stage-if-bg: rgba(96, 165, 250, 0.13);
-  --stage-if-border: rgba(96, 165, 250, 0.40);
+  --stage-if-bg: rgba(96, 165, 250, 0.14);
+  --stage-if-border: rgba(96, 165, 250, 0.42);
 
-  --stage-id: #A78BFA;
-  --stage-id-bg: rgba(167, 139, 250, 0.13);
-  --stage-id-border: rgba(167, 139, 250, 0.40);
+  --stage-id: #C084FC;
+  --stage-id-bg: rgba(192, 132, 252, 0.14);
+  --stage-id-border: rgba(192, 132, 252, 0.42);
 
-  --stage-ex: #F59E0B;
-  --stage-ex-bg: rgba(245, 158, 11, 0.14);
-  --stage-ex-border: rgba(245, 158, 11, 0.42);
+  --stage-ex: #FBBF24;
+  --stage-ex-bg: rgba(251, 191, 36, 0.14);
+  --stage-ex-border: rgba(251, 191, 36, 0.44);
 
   --stage-mem: #34D399;
   --stage-mem-bg: rgba(52, 211, 153, 0.14);
@@ -259,10 +294,12 @@
   --signal-ok-bg: rgba(52, 211, 153, 0.14);
   --signal-fwd: #22D3EE;
   --signal-fwd-bg: rgba(34, 211, 238, 0.15);
-  --signal-stall: #F59E0B;
-  --signal-stall-bg: rgba(245, 158, 11, 0.16);
-  --signal-flush: #F43F5E;
-  --signal-flush-bg: rgba(244, 63, 94, 0.16);
+  --signal-stall: #FBBF24;
+  --signal-stall-bg: rgba(251, 191, 36, 0.16);
+  --signal-stall-border: rgba(251, 191, 36, 0.48);
+  --signal-flush: #FB7185;
+  --signal-flush-bg: rgba(251, 113, 133, 0.16);
+  --signal-flush-border: rgba(251, 113, 133, 0.48);
   --signal-wire-idle: #193C21;
 
   --cad-grid-minor: rgba(74, 222, 128, 0.045);
@@ -271,101 +308,295 @@
   --syn-kw: #86EFAC;
   --syn-ins: #4ADE80;
   --syn-reg: #22D3EE;
-  --syn-num: #F59E0B;
+  --syn-num: #FBBF24;
   --syn-lbl: #DCFCE7;
-  --syn-com: #267844;
+  --syn-com: #4FB573;
   --syn-str: #34D399;
+
+  --bevel-top: rgba(255, 255, 255, 0.07);
+  --bevel-bottom: rgba(0, 0, 0, 0.45);
+  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-well: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-key-active: inset 0 1px 2px rgba(0, 0, 0, 0.55);
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  * {
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--accent);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  select option,
+  select optgroup {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 9999px;
+  }
 }
 
-html,
-body,
-#root {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background-color: var(--bg-app);
-  color: var(--text-primary);
-  font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+  }
 }
 
-select option,
-select optgroup {
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
+@layer components {
+  .font-mono-tech {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Contenedores y rieles de instrumento */
+  .eda-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    box-shadow: var(--shadow-panel);
+  }
+
+  .eda-rail {
+    background-color: var(--bg-elevated);
+    border-color: var(--border-subtle);
+    box-shadow: inset 0 1px 0 var(--bevel-top);
+  }
+
+  .eda-well {
+    background-color: var(--bg-editor);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    box-shadow: var(--shadow-well);
+  }
+
+  /* Controles táctiles EDA */
+  .eda-select {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    border-radius: 6px;
+    box-shadow: inset 0 1px 0 var(--bevel-top);
+    transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+  }
+
+  .eda-select:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .eda-select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--border-active);
+  }
+
+  .eda-btn {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    border-radius: 6px;
+    box-shadow: var(--shadow-key);
+    transition:
+      background-color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out),
+      transform 120ms var(--ease-out),
+      box-shadow 120ms var(--ease-out),
+      opacity 150ms var(--ease-out);
+  }
+
+  .eda-btn:active:not(:disabled) {
+    transform: scale(0.97);
+    box-shadow: var(--shadow-key-active);
+  }
+
+  .eda-btn-cta {
+    background-color: var(--cta-bg);
+    border: 1px solid var(--cta-border);
+    color: var(--cta-text);
+    border-radius: 6px;
+    box-shadow: var(--shadow-key);
+    transition:
+      background-color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out),
+      transform 120ms var(--ease-out),
+      box-shadow 120ms var(--ease-out),
+      opacity 150ms var(--ease-out);
+  }
+
+  .eda-btn-cta:active:not(:disabled) {
+    transform: scale(0.97);
+    box-shadow: var(--shadow-key-active);
+  }
+
+  .eda-keycap {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    border-radius: 6px;
+    box-shadow: var(--shadow-key);
+    transition:
+      background-color 140ms var(--ease-out),
+      border-color 140ms var(--ease-out),
+      transform 100ms var(--ease-out),
+      box-shadow 100ms var(--ease-out),
+      opacity 140ms var(--ease-out);
+  }
+
+  .eda-keycap:active:not(:disabled) {
+    transform: translateY(1px) scale(0.97);
+    box-shadow: var(--shadow-key-active);
+  }
+
+  .eda-seg-btn {
+    color: var(--text-secondary);
+    transition: color 140ms var(--ease-out), transform 100ms var(--ease-out);
+  }
+
+  .eda-seg-btn[aria-selected="true"] {
+    color: var(--text-primary);
+  }
+
+  .eda-seg-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .eda-seg-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .eda-card-link {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    box-shadow: var(--shadow-panel);
+    transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+  }
+
+  .eda-wb-flash {
+    animation: wbLatch 220ms var(--ease-out) forwards;
+  }
+
+  .eda-panel-enter {
+    animation: panelEnter 160ms var(--ease-out) both;
+  }
+
+  .eda-modal-enter {
+    transform-origin: center;
+    animation: modalEnter 180ms var(--ease-out) both;
+  }
 }
 
-.font-mono-tech {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
+@media (hover: hover) and (pointer: fine) {
+  .eda-select:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background-color: var(--bg-hover);
+  }
+
+  .eda-btn:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  .eda-btn-cta:hover:not(:disabled) {
+    background-color: var(--cta-bg-hover);
+  }
+
+  .eda-keycap:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+    border-color: var(--border-active);
+  }
+
+  .eda-seg-btn:hover:not([aria-selected="true"]) {
+    color: var(--text-primary);
+  }
+
+  .eda-card-link:hover {
+    background-color: var(--bg-hover);
+    border-color: var(--border-active);
+  }
 }
 
-/* Scrollbar técnico fino */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+@keyframes wbLatch {
+  0% {
+    opacity: 0.34;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 3px;
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
-}
-
-/* Controles EDA reutilizables */
-.eda-select {
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-  border-radius: 6px;
-  transition: border-color 140ms ease, background-color 140ms ease;
-}
-
-.eda-select:hover {
-  border-color: var(--border-strong);
-}
-
-.eda-select:focus {
-  outline: none;
-  border-color: var(--border-active);
-}
-
-.eda-btn {
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-  border-radius: 6px;
-  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
-}
-
-.eda-btn:hover:not(:disabled) {
-  background-color: var(--bg-hover);
-  border-color: var(--border-strong);
-}
-
-.eda-btn-cta {
-  background-color: var(--cta-bg);
-  border: 1px solid var(--cta-border);
-  color: var(--cta-text);
-  border-radius: 6px;
-  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
-}
-
-.eda-btn-cta:hover:not(:disabled) {
-  background-color: var(--cta-bg-hover);
+@keyframes reducedFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Animación de flujo en cables SVG activos */
@@ -393,4 +624,26 @@ select optgroup {
 
 .crt-vignette {
   background: radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.36) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wire-animated {
+    animation: none;
+  }
+
+  .eda-panel-enter,
+  .eda-modal-enter {
+    animation: reducedFadeIn 140ms var(--ease-out) both;
+  }
+
+  .eda-btn:active:not(:disabled),
+  .eda-btn-cta:active:not(:disabled),
+  .eda-keycap:active:not(:disabled),
+  .eda-seg-btn:active:not(:disabled) {
+    transform: none;
+  }
+
+  .eda-seg-thumb {
+    transition: none !important;
+  }
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ThemeId } from '../../theme/themes';
 
 interface Props {
@@ -7,9 +7,26 @@ interface Props {
 
 export const ThemeEffects: React.FC<Props> = ({ theme }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
 
   useEffect(() => {
-    if (theme !== 'christmas') return;
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(mq.matches);
+    update();
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', update);
+      return () => mq.removeEventListener('change', update);
+    }
+    mq.addListener(update);
+    return () => mq.removeListener(update);
+  }, []);
+
+  useEffect(() => {
+    if (theme !== 'christmas' || reducedMotion) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -57,9 +74,10 @@ export const ThemeEffects: React.FC<Props> = ({ theme }) => {
       window.cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
     };
-  }, [theme]);
+  }, [theme, reducedMotion]);
 
   if (theme === 'christmas') {
+    if (reducedMotion) return null;
     return (
       <canvas
         ref={canvasRef}
@@ -72,7 +90,7 @@ export const ThemeEffects: React.FC<Props> = ({ theme }) => {
   if (theme === 'crt') {
     return (
       <div className="pointer-events-none fixed inset-0 z-50" aria-hidden="true">
-        <div className="crt-scanlines absolute inset-0 opacity-25" />
+        {!reducedMotion && <div className="crt-scanlines absolute inset-0 opacity-25" />}
         <div className="crt-vignette absolute inset-0" />
       </div>
     );

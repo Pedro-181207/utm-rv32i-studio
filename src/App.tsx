@@ -24,6 +24,18 @@ import { BinOutputFormat, emitBin } from './core/rv32i/binBackend';
 import { emitVhdl, VhdlProfile } from './core/rv32i/vhdlBackend';
 import { ThemeId } from './theme/themes';
 
+function normalizeUiErrorText(message: string): string {
+  return message
+    .replace(/(?<![\p{L}\p{N}_])Seleccioná(?![\p{L}\p{N}_])/gu, 'Selecciona')
+    .replace(/(?<![\p{L}\p{N}_])seleccioná(?![\p{L}\p{N}_])/gu, 'selecciona')
+    .replace(/(?<![\p{L}\p{N}_])Cambiá(?![\p{L}\p{N}_])/gu, 'Cambia')
+    .replace(/(?<![\p{L}\p{N}_])cambiá(?![\p{L}\p{N}_])/gu, 'cambia')
+    .replace(/(?<![\p{L}\p{N}_])Usá(?![\p{L}\p{N}_])/gu, 'Usa')
+    .replace(/(?<![\p{L}\p{N}_])usá(?![\p{L}\p{N}_])/gu, 'usa')
+    .replace(/(?<![\p{L}\p{N}_])Necesitás(?![\p{L}\p{N}_])/gu, 'Necesitas')
+    .replace(/(?<![\p{L}\p{N}_])necesitás(?![\p{L}\p{N}_])/gu, 'necesitas');
+}
+
 export const App: React.FC = () => {
   const defaultExample = STUDIO_EXAMPLES[0]; // Fibonacci 10 términos
   const [isa, setIsa] = useState<TargetIsaId>('rv32i_utm');
@@ -110,10 +122,10 @@ export const App: React.FC = () => {
         setErrorLine(null);
       } catch (err) {
         if (err instanceof CompilerError) {
-          setErrorText(err.message);
+          setErrorText(normalizeUiErrorText(err.message));
           setErrorLine(err.origin?.line ?? null);
         } else {
-          setErrorText((err as Error).message || 'Error inesperado');
+          setErrorText(normalizeUiErrorText((err as Error).message || 'Error inesperado'));
           setErrorLine(null);
         }
         setCompileResult(null);
@@ -148,6 +160,21 @@ export const App: React.FC = () => {
     setIsa(nextIsa);
     const nextTo = ISA_OPTIONS.find((o) => o.id === nextIsa)?.supportsBitFormats ? toFormat : 'asm';
     runCompile(ex.code, nextIsa, 'auto', nextTo);
+  };
+
+  const handleLoadCExample = () => {
+    const targetId = isa === 'rv32i_utm' ? 'collatz_c' : 'multi_isa_c';
+    const ex = STUDIO_EXAMPLES.find((e) => e.id === targetId);
+    if (!ex) return;
+    const meta = ISA_OPTIONS.find((o) => o.id === isa);
+    const nextTo: OutputFormat = meta?.supportsBitFormats ? toFormat : 'asm';
+    setSelectedExampleId(ex.id);
+    setSourceCode(ex.code);
+    setFromFormat('c');
+    if (!meta?.supportsBitFormats) {
+      setToFormat('asm');
+    }
+    runCompile(ex.code, isa, 'c', nextTo);
   };
 
   const handleIsaChange = (nextIsa: TargetIsaId) => {
@@ -288,6 +315,7 @@ export const App: React.FC = () => {
               onCompile={() => runCompile()}
               onSwap={handleSwap}
               onClear={handleClear}
+              onLoadCExample={handleLoadCExample}
               onOpenInSimulator={() => setView('simulator')}
             />
           </div>
@@ -333,6 +361,7 @@ export const App: React.FC = () => {
                 onCompile={() => runCompile()}
                 onSwap={handleSwap}
                 onClear={handleClear}
+                onLoadCExample={handleLoadCExample}
               />
             </div>
             <div className="min-h-0 min-w-0 overflow-hidden">

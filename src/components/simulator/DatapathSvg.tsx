@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
 import { u32 } from '../../core/isa/formats';
 import {
@@ -45,6 +45,21 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
   const [dragging, setDragging] = useState(false);
   const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const [tooltip, setTooltip] = useState<TooltipInfo | null>(null);
+  const [tipEntered, setTipEntered] = useState(false);
+
+  const reduceMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  useEffect(() => {
+    if (!tooltip) {
+      setTipEntered(false);
+      return;
+    }
+    setTipEntered(false);
+    const raf = window.requestAnimationFrame(() => setTipEntered(true));
+    return () => window.cancelAnimationFrame(raf);
+  }, [tooltip?.id]);
 
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
@@ -390,83 +405,77 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
 
   return (
     <div
-      className="datapath-wrap @container relative flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-md border"
-      style={{
-        backgroundColor: 'var(--bg-editor)',
-        borderColor: 'var(--border-subtle)',
-      }}
+      className="eda-panel datapath-wrap @container relative flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden"
+      style={{ backgroundColor: 'var(--bg-editor)' }}
     >
       {/* Barra superior del esquemático: leyenda + Pan/Zoom */}
       <div
-        className="flex h-7 shrink-0 items-center justify-between gap-2 overflow-hidden border-b px-2.5 text-[10.5px]"
-        style={{
-          backgroundColor: 'var(--bg-elevated)',
-          borderColor: 'var(--border-subtle)',
-        }}
+        className="eda-rail flex h-8 shrink-0 items-center justify-between gap-3 overflow-hidden border-b px-3 text-xs"
+        style={{ borderColor: 'var(--border-subtle)' }}
       >
-        <div className="font-mono-tech flex min-w-0 items-center gap-2.5 overflow-hidden whitespace-nowrap">
+        <div className="font-mono-tech flex min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap">
           <span className="shrink-0 font-semibold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
             Datapath {mode === 'pipelined' ? 'Top.vhd' : 'Monociclo'}
           </span>
-          <span className="hidden shrink-0 items-center gap-1 @[480px]:flex" style={{ color: 'var(--stage-if)' }}>
+          <span className="hidden shrink-0 items-center gap-1.5 @[480px]:flex" style={{ color: 'var(--text-secondary)' }}>
             <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--stage-if)' }} />
             IF
           </span>
-          <span className="hidden shrink-0 items-center gap-1 @[480px]:flex" style={{ color: 'var(--stage-id)' }}>
+          <span className="hidden shrink-0 items-center gap-1.5 @[480px]:flex" style={{ color: 'var(--text-secondary)' }}>
             <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--stage-id)' }} />
             ID
           </span>
-          <span className="hidden shrink-0 items-center gap-1 @[480px]:flex" style={{ color: 'var(--stage-ex)' }}>
+          <span className="hidden shrink-0 items-center gap-1.5 @[480px]:flex" style={{ color: 'var(--text-secondary)' }}>
             <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--stage-ex)' }} />
             EX
           </span>
-          <span className="hidden shrink-0 items-center gap-1 @[480px]:flex" style={{ color: 'var(--stage-mem)' }}>
+          <span className="hidden shrink-0 items-center gap-1.5 @[480px]:flex" style={{ color: 'var(--text-secondary)' }}>
             <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--stage-mem)' }} />
             MEM
           </span>
-          <span className="hidden shrink-0 items-center gap-1 @[480px]:flex" style={{ color: 'var(--signal-fwd)' }}>
+          <span className="hidden shrink-0 items-center gap-1.5 @[480px]:flex" style={{ color: 'var(--text-secondary)' }}>
             <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--signal-fwd)' }} />
             WB/Fwd
           </span>
-          <span className="hidden shrink-0 items-center gap-1 @[640px]:flex" style={{ color: 'var(--signal-stall)' }}>
+          <span className="hidden shrink-0 items-center gap-1.5 @[640px]:flex" style={{ color: 'var(--text-secondary)' }}>
             <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--signal-stall)' }} />
             Stall
           </span>
-          <span className="hidden shrink-0 items-center gap-1 @[640px]:flex" style={{ color: 'var(--signal-flush)' }}>
+          <span className="hidden shrink-0 items-center gap-1.5 @[640px]:flex" style={{ color: 'var(--text-secondary)' }}>
             <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--signal-flush)' }} />
             Flush
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.55, Math.round((z - 0.15) * 100) / 100))}
-            className="eda-btn flex h-5 w-5 items-center justify-center p-0"
+            className="eda-btn flex h-6 w-6 cursor-pointer items-center justify-center p-0"
             title="Alejar zoom"
             aria-label="Alejar zoom"
           >
-            <ZoomOut className="h-3 w-3" />
+            <ZoomOut className="h-3.5 w-3.5" />
           </button>
-          <span className="font-mono-tech w-10 text-center text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+          <span className="font-mono-tech w-12 text-center text-xs tabular-nums" style={{ color: 'var(--text-primary)' }}>
             {Math.round(zoom * 100)}%
           </span>
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(2.5, Math.round((z + 0.15) * 100) / 100))}
-            className="eda-btn flex h-5 w-5 items-center justify-center p-0"
+            className="eda-btn flex h-6 w-6 cursor-pointer items-center justify-center p-0"
             title="Acercar zoom"
             aria-label="Acercar zoom"
           >
-            <ZoomIn className="h-3 w-3" />
+            <ZoomIn className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             onClick={resetView}
-            className="eda-btn flex h-5 items-center gap-1 px-1.5 text-[10px] font-medium"
+            className="eda-btn flex h-6 cursor-pointer items-center gap-1.5 px-2 text-xs font-medium"
             title="Restablecer vista (100%)"
           >
-            <Maximize2 className="h-2.5 w-2.5" />
+            <Maximize2 className="h-3 w-3" />
             <span>Reset Vista</span>
           </button>
         </div>
@@ -489,7 +498,8 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           style={{
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
             transformOrigin: 'center center',
-            fontFamily: "'JetBrains Mono', monospace",
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontVariantNumeric: 'tabular-nums',
           }}
         >
           <defs>
@@ -527,54 +537,58 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           <rect x="0" y="0" width="1540" height="740" fill="url(#cad-grid-major)" />
 
           {/* Bandas tenues y cabeceras de las 5 Etapas */}
-          {stages.map((st) => (
-            <g key={st.name}>
-              <rect
-                x={st.x}
-                y={58}
-                width={st.w}
-                height={594}
-                rx={6}
-                fill={st.color}
-                fillOpacity={st.bubble ? 0.015 : 0.035}
-              />
-              <rect
-                x={st.x}
-                y={8}
-                width={st.w}
-                height={42}
-                rx={5}
-                fill="var(--bg-surface)"
-                stroke={st.bubble ? 'var(--border-subtle)' : st.color}
-                strokeOpacity={st.bubble ? 1 : 0.55}
-                strokeWidth={1.1}
-              />
-              <rect
-                x={st.x}
-                y={8}
-                width={st.w}
-                height={3}
-                rx={2}
-                fill={st.bubble ? 'var(--border-subtle)' : st.color}
-              />
-              <text x={st.x + 10} y={25} fontSize={10.5} fontWeight="700" fill={st.bubble ? 'var(--text-muted)' : st.color}>
-                {st.name}
-              </text>
-              <text
-                x={st.x + 10}
-                y={42}
-                fontSize={10}
-                fill={st.bubble ? 'var(--text-muted)' : 'var(--text-primary)'}
-              >
-                {st.asm.length > 25 ? st.asm.slice(0, 24) + '…' : st.asm}
-              </text>
-            </g>
-          ))}
+          {stages.map((st) => {
+            const maxChars = Math.max(16, Math.floor((st.w - 20) / 7.5));
+            const asmShown = st.asm.length > maxChars ? st.asm.slice(0, maxChars - 1) + '…' : st.asm;
+            return (
+              <g key={st.name}>
+                <rect
+                  x={st.x}
+                  y={58}
+                  width={st.w}
+                  height={594}
+                  rx={6}
+                  fill={st.color}
+                  fillOpacity={st.bubble ? 0.015 : 0.035}
+                />
+                <rect
+                  x={st.x}
+                  y={8}
+                  width={st.w}
+                  height={42}
+                  rx={5}
+                  fill="var(--bg-surface)"
+                  stroke={st.bubble ? 'var(--border-subtle)' : st.color}
+                  strokeOpacity={st.bubble ? 1 : 0.55}
+                  strokeWidth={1.1}
+                />
+                <rect
+                  x={st.x}
+                  y={8}
+                  width={st.w}
+                  height={3}
+                  rx={2}
+                  fill={st.bubble ? 'var(--border-subtle)' : st.color}
+                />
+                <text x={st.x + 10} y={25} fontSize={12} fontWeight="700" fill={st.bubble ? 'var(--text-muted)' : st.color}>
+                  {st.name}
+                </text>
+                <text
+                  x={st.x + 10}
+                  y={42}
+                  fontSize={12}
+                  fill={st.bubble ? 'var(--text-muted)' : 'var(--text-primary)'}
+                >
+                  {asmShown}
+                </text>
+              </g>
+            );
+          })}
 
           {/* ==================== CABLES / BUSES ORTOGONALES ==================== */}
           {/* U1 -> U2 (next_PC -> PC_Register) */}
           <path
-            d="M 76 260 L 102 260"
+            d="M 82 260 L 102 260"
             fill="none"
             stroke={wireColor(!isStall, isFlush ? 'flush' : 'if')}
             strokeWidth={2.4}
@@ -583,7 +597,7 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           />
           {/* U2 -> U3 */}
           <path
-            d="M 178 260 L 198 260"
+            d="M 178 260 L 194 260"
             fill="none"
             stroke={wireColor(!viewData.ifBubble, 'if')}
             strokeWidth={2.4}
@@ -591,22 +605,22 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
             markerEnd="url(#arr-if)"
           />
           {/* Nodo PC_IF -> U4 (PC+4) y hacia IF/ID */}
-          <circle cx={190} cy={260} r={3} fill={wireColor(!viewData.ifBubble, 'if')} />
+          <circle cx={186} cy={260} r={3} fill={wireColor(!viewData.ifBubble, 'if')} />
           <path
-            d="M 190 260 L 190 74 L 140 74 L 140 104"
+            d="M 186 260 L 186 74 L 140 74 L 140 102"
             fill="none"
             stroke={wireColor(!viewData.ifBubble, 'if')}
             strokeWidth={1.7}
           />
           <path
-            d="M 190 180 L 304 180"
+            d="M 186 180 L 304 180"
             fill="none"
             stroke={wireColor(!viewData.ifBubble, 'if')}
             strokeWidth={1.5}
           />
           {/* U4 (PC+4) -> U1 (in0) */}
           <path
-            d="M 102 128 L 24 128 L 24 242 L 40 242"
+            d="M 102 128 L 20 128 L 20 242 L 34 242"
             fill="none"
             stroke={wireColor(!isFlush, 'if')}
             strokeWidth={1.8}
@@ -614,7 +628,7 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           />
           {/* U3 -> IF/ID */}
           <path
-            d="M 290 260 L 304 260"
+            d="M 296 260 L 304 260"
             fill="none"
             stroke={wireColor(!viewData.ifBubble, isFlush ? 'flush' : isStall ? 'stall' : 'if')}
             strokeWidth={2.4}
@@ -627,25 +641,25 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           <path d="M 334 290 L 366 290" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={1.9} />
           <circle cx={348} cy={290} r={2.8} fill={wireColor(!viewData.idBubble, 'id')} />
           <path d="M 348 290 L 348 408 L 366 408" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={1.6} />
-          <path d="M 348 408 L 348 490 L 466 490" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={1.6} />
-          <path d="M 434 408 L 466 408" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={1.7} />
+          <path d="M 348 408 L 348 490 L 462 490" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={1.6} />
+          <path d="M 440 408 L 462 408" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={1.7} />
 
           {/* ID -> ID/EX */}
-          <path d="M 506 120 L 672 120" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={1.7} />
-          <path d="M 506 240 L 672 240" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={2.1} />
-          <path d="M 506 310 L 672 310" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={2.1} />
-          <path d="M 570 408 L 672 408" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={1.7} />
-          <path d="M 570 490 L 672 490" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={1.7} />
+          <path d="M 534 120 L 672 120" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={1.7} />
+          <path d="M 538 240 L 672 240" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={2.1} />
+          <path d="M 538 310 L 672 310" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={2.1} />
+          <path d="M 574 408 L 672 408" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={1.7} />
+          <path d="M 584 490 L 672 490" fill="none" stroke={wireColor(!viewData.idBubble, 'id')} strokeWidth={1.7} />
 
           {/* ID/EX -> EX */}
           <path d="M 702 216 L 748 216" fill="none" stroke={wireColor(!viewData.exBubble, 'ex')} strokeWidth={2.1} />
           <path d="M 702 324 L 748 324" fill="none" stroke={wireColor(!viewData.exBubble, 'ex')} strokeWidth={2.1} />
-          <path d="M 702 408 L 816 408 L 816 372 L 832 372" fill="none" stroke={wireColor(!viewData.exBubble, 'ex')} strokeWidth={1.7} />
+          <path d="M 702 408 L 816 408 L 816 372 L 828 372" fill="none" stroke={wireColor(!viewData.exBubble, 'ex')} strokeWidth={1.7} />
           <path d="M 702 460 L 904 460" fill="none" stroke={wireColor(!viewData.exBubble, 'ex')} strokeWidth={1.7} />
 
           {/* Mux A -> ALU */}
           <path
-            d="M 796 234 L 904 234"
+            d="M 800 234 L 904 234"
             fill="none"
             stroke={wireColor(!viewData.exBubble, isFwdA ? 'fwd' : 'ex')}
             strokeWidth={2.4}
@@ -654,21 +668,21 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           />
           {/* Mux B -> Mux alu_src y hacia EX/MEM.do2 */}
           <path
-            d="M 796 342 L 832 342"
+            d="M 800 342 L 828 342"
             fill="none"
             stroke={wireColor(!viewData.exBubble, isFwdB ? 'fwd' : 'ex')}
             strokeWidth={2.1}
           />
-          <circle cx={810} cy={342} r={2.8} fill={wireColor(!viewData.exBubble, isFwdB ? 'fwd' : 'ex')} />
+          <circle cx={814} cy={342} r={2.8} fill={wireColor(!viewData.exBubble, isFwdB ? 'fwd' : 'ex')} />
           <path
-            d="M 810 342 L 810 404 L 1072 404"
+            d="M 814 342 L 814 404 L 1072 404"
             fill="none"
             stroke={wireColor(viewData.cu.wem === 1 || !viewData.exBubble, isFwdB ? 'fwd' : 'ex')}
             strokeWidth={1.6}
           />
           {/* Mux alu_src -> ALU */}
           <path
-            d="M 872 358 L 888 358 L 888 304 L 904 304"
+            d="M 876 358 L 890 358 L 890 304 L 904 304"
             fill="none"
             stroke={wireColor(!viewData.exBubble, isFwdB && viewData.idExAluSrc === 0 ? 'fwd' : 'ex')}
             strokeWidth={2.4}
@@ -678,7 +692,7 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
 
           {/* ALU -> EX/MEM */}
           <path
-            d="M 990 266 L 1072 266"
+            d="M 996 266 L 1072 266"
             fill="none"
             stroke={wireColor(!viewData.exBubble, 'ex')}
             strokeWidth={2.4}
@@ -687,22 +701,22 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           />
           {/* ALU alu_res0 -> Branch logic */}
           <path
-            d="M 948 340 L 948 514"
+            d="M 950 338 L 950 514"
             fill="none"
             stroke={wireColor(viewData.idExBranch === 1, isFlush ? 'flush' : 'ex')}
             strokeWidth={1.8}
           />
 
           {/* EX/MEM -> Data_Memory & MEM/WB */}
-          <path d="M 1102 266 L 1146 266" fill="none" stroke={wireColor(!viewData.memBubble, 'mem')} strokeWidth={2.4} />
-          <path d="M 1102 330 L 1146 330" fill="none" stroke={wireColor(viewData.exMemWem === 1, 'mem')} strokeWidth={2} />
+          <path d="M 1102 266 L 1142 266" fill="none" stroke={wireColor(!viewData.memBubble, 'mem')} strokeWidth={2.4} />
+          <path d="M 1102 330 L 1142 330" fill="none" stroke={wireColor(viewData.exMemWem === 1, 'mem')} strokeWidth={2} />
           <circle cx={1124} cy={266} r={3} fill={wireColor(!viewData.memBubble, 'mem')} />
           <path d="M 1124 266 L 1124 202 L 1322 202" fill="none" stroke={wireColor(!viewData.memBubble, 'mem')} strokeWidth={1.9} />
-          <path d="M 1278 296 L 1322 296" fill="none" stroke={wireColor(!viewData.memBubble, 'mem')} strokeWidth={2.1} />
+          <path d="M 1282 296 L 1322 296" fill="none" stroke={wireColor(!viewData.memBubble, 'mem')} strokeWidth={2.1} />
 
           {/* MEM/WB -> Mux WB */}
-          <path d="M 1352 264 L 1392 264" fill="none" stroke={wireColor(!viewData.wbBubble, 'wb')} strokeWidth={2.1} />
-          <path d="M 1352 312 L 1392 312" fill="none" stroke={wireColor(!viewData.wbBubble, 'wb')} strokeWidth={2.1} />
+          <path d="M 1352 264 L 1386 264" fill="none" stroke={wireColor(!viewData.wbBubble, 'wb')} strokeWidth={2.1} />
+          <path d="M 1352 312 L 1386 312" fill="none" stroke={wireColor(!viewData.wbBubble, 'wb')} strokeWidth={2.1} />
 
           {/* ---- BUSES DE RETORNO DEDICADOS (parte inferior, cero traslapes) ---- */}
           {/* Bus 1 (y=668): Forwarding EX/MEM.alu_res -> Mux32_3to1 A & B */}
@@ -723,16 +737,16 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
 
           {/* Bus 2 (y=694): Write-Back wb_data -> BancoDeRegistros & Forwarding MEM/WB */}
           <path
-            d="M 1436 288 L 1502 288 L 1502 694 L 354 694 L 354 320 L 366 320"
+            d="M 1440 288 L 1502 288 L 1502 694 L 354 694 L 354 320 L 366 320"
             fill="none"
             stroke={wireColor(viewData.memWbWer === 1 && viewData.memWbRd !== 0, isFwdA || isFwdB ? 'fwd' : 'wb')}
             strokeWidth={viewData.memWbWer === 1 ? 2.2 : 1.3}
             className={viewData.memWbWer === 1 && viewData.memWbRd !== 0 ? 'wire-animated' : ''}
             markerEnd="url(#arr-ok)"
           />
-          <circle cx={1436} cy={288} r={3} fill={wireColor(viewData.memWbWer === 1 && viewData.memWbRd !== 0, 'wb')} />
+          <circle cx={1440} cy={288} r={3} fill={wireColor(viewData.memWbWer === 1 && viewData.memWbRd !== 0, 'wb')} />
           <path
-            d="M 1476 288 L 1476 248"
+            d="M 1487 288 L 1487 250"
             fill="none"
             stroke={wireColor(viewData.memWbWer === 1 && viewData.memWbRd !== 0, 'wb')}
             strokeWidth={1.5}
@@ -752,7 +766,7 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
 
           {/* Bus 3 (y=720): PC_branch_EX -> U1 (Mux32 in1) */}
           <path
-            d="M 996 460 L 1054 460 L 1054 720 L 14 720 L 14 278 L 40 278"
+            d="M 1008 460 L 1054 460 L 1054 720 L 14 720 L 14 278 L 34 278"
             fill="none"
             stroke={wireColor(isFlush, 'flush')}
             strokeWidth={isFlush ? 2.6 : 1.3}
@@ -762,14 +776,14 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
 
           {/* Líneas de control Forwarding_Unit -> MuxA / MuxB */}
           <path
-            d="M 780 584 L 780 374"
+            d="M 780 584 L 780 378"
             fill="none"
             stroke={wireColor(isFwdB, 'fwd')}
             strokeWidth={isFwdB ? 1.8 : 1}
             strokeDasharray="3 3"
           />
           <path
-            d="M 772 584 L 772 264"
+            d="M 772 584 L 772 268"
             fill="none"
             stroke={wireColor(isFwdA, 'fwd')}
             strokeWidth={isFwdA ? 1.8 : 1}
@@ -779,7 +793,7 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           {/* Señales Hazard Detection -> PC / IF_ID / ID_EX */}
           {isStall && (
             <path
-              d="M 406 592 L 140 592 L 140 288"
+              d="M 390 592 L 140 592 L 140 292"
               fill="none"
               stroke="var(--signal-stall)"
               strokeWidth={2.2}
@@ -819,7 +833,7 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
                 <text
                   x={bar.x + 15}
                   y={355}
-                  fontSize={11.5}
+                  fontSize={12}
                   fontWeight="700"
                   fill={borderColor}
                   textAnchor="middle"
@@ -830,19 +844,19 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
                 {bar.active && (bar.flush || bar.stall) && (
                   <g>
                     <rect
-                      x={bar.x - 10}
-                      y={66}
-                      width={50}
-                      height={16}
+                      x={bar.x - 14}
+                      y={64}
+                      width={58}
+                      height={18}
                       rx={3}
                       fill={bar.flush ? 'var(--signal-flush)' : 'var(--signal-stall)'}
                     />
                     <text
                       x={bar.x + 15}
                       y={77}
-                      fontSize={8.5}
+                      fontSize={12}
                       fontWeight="700"
-                      fill="#090B10"
+                      fill="var(--accent-fg)"
                       textAnchor="middle"
                     >
                       {bar.flush ? 'FLUSH' : 'STALL'}
@@ -861,15 +875,15 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
             className="cursor-pointer"
           >
             <polygon
-              points="40,222 76,234 76,288 40,300"
+              points="34,218 82,232 82,290 34,304"
               fill="var(--bg-elevated)"
               stroke={isFlush ? 'var(--signal-flush)' : 'var(--stage-if)'}
               strokeWidth={1.6}
             />
-            <text x={58} y={256} fontSize={9.5} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
+            <text x={58} y={256} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
               Mux32
             </text>
-            <text x={58} y={272} fontSize={9} fill="var(--stage-if)" textAnchor="middle">
+            <text x={58} y={274} fontSize={12} fill="var(--stage-if)" textAnchor="middle">
               s={viewData.branchTaken}
             </text>
           </g>
@@ -882,21 +896,21 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           >
             <rect
               x={102}
-              y={230}
+              y={228}
               width={76}
-              height={58}
+              height={64}
               rx={4}
               fill="var(--bg-elevated)"
               stroke={isStall ? 'var(--signal-stall)' : 'var(--stage-if)'}
               strokeWidth={1.8}
             />
-            <text x={140} y={248} fontSize={10.5} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
+            <text x={140} y={247} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
               PC_Reg
             </text>
-            <text x={140} y={265} fontSize={10} fill="var(--stage-if)" textAnchor="middle">
+            <text x={140} y={265} fontSize={12} fill="var(--stage-if)" textAnchor="middle">
               {hexShort(viewData.pcIf)}
             </text>
-            <text x={140} y={280} fontSize={8.5} fill={isStall ? 'var(--signal-stall)' : 'var(--text-muted)'} textAnchor="middle">
+            <text x={140} y={283} fontSize={12} fill={isStall ? 'var(--signal-stall)' : 'var(--text-muted)'} textAnchor="middle">
               en={viewData.pcWrite}
             </text>
           </g>
@@ -909,18 +923,18 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           >
             <rect
               x={102}
-              y={104}
+              y={102}
               width={76}
-              height={48}
+              height={52}
               rx={4}
               fill="var(--bg-elevated)"
               stroke="var(--border-strong)"
               strokeWidth={1.4}
             />
-            <text x={140} y={124} fontSize={10} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
+            <text x={140} y={124} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
               PC + 4
             </text>
-            <text x={140} y={141} fontSize={9.5} fill="var(--text-secondary)" textAnchor="middle">
+            <text x={140} y={143} fontSize={12} fill="var(--text-secondary)" textAnchor="middle">
               {hexShort(viewData.pcPlus4)}
             </text>
           </g>
@@ -932,26 +946,26 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
             className="cursor-pointer"
           >
             <rect
-              x={198}
-              y={208}
-              width={94}
-              height={102}
+              x={194}
+              y={206}
+              width={102}
+              height={106}
               rx={4}
               fill="var(--bg-elevated)"
               stroke="var(--border-strong)"
               strokeWidth={1.6}
             />
-            <text x={245} y={230} fontSize={10} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
+            <text x={245} y={228} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
               Instr_Mem
             </text>
-            <text x={245} y={246} fontSize={8.5} fill="var(--text-muted)" textAnchor="middle">
+            <text x={245} y={248} fontSize={12} fill="var(--text-muted)" textAnchor="middle">
               ROM 1024×32
             </text>
-            <text x={245} y={270} fontSize={9.2} fill="var(--stage-if)" textAnchor="middle">
+            <text x={245} y={272} fontSize={12} fill="var(--stage-if)" textAnchor="middle">
               {hex32(viewData.instrIf)}
             </text>
-            <text x={245} y={292} fontSize={8.2} fill="var(--signal-ok)" textAnchor="middle">
-              {viewData.stageAsm.IF.length > 16 ? viewData.stageAsm.IF.slice(0, 15) + '…' : viewData.stageAsm.IF}
+            <text x={245} y={295} fontSize={12} fill="var(--signal-ok)" textAnchor="middle">
+              {viewData.stageAsm.IF.length > 12 ? viewData.stageAsm.IF.slice(0, 11) + '…' : viewData.stageAsm.IF}
             </text>
           </g>
 
@@ -963,24 +977,24 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           >
             <rect
               x={366}
-              y={76}
-              width={140}
-              height={88}
+              y={74}
+              width={168}
+              height={94}
               rx={4}
               fill="var(--bg-elevated)"
               stroke="var(--stage-id)"
               strokeWidth={1.5}
             />
-            <text x={436} y={94} fontSize={10.5} fontWeight="700" fill="var(--stage-id)" textAnchor="middle">
+            <text x={450} y={94} fontSize={12} fontWeight="700" fill="var(--stage-id)" textAnchor="middle">
               CU (Control Unit)
             </text>
-            <text x={436} y={113} fontSize={9.5} fill="var(--text-primary)" textAnchor="middle">
+            <text x={450} y={115} fontSize={12} fill="var(--text-primary)" textAnchor="middle">
               wer={viewData.cu.wer} wem={viewData.cu.wem} br={viewData.cu.branch}
             </text>
-            <text x={436} y={130} fontSize={9.5} fill="var(--text-secondary)" textAnchor="middle">
+            <text x={450} y={135} fontSize={12} fill="var(--text-secondary)" textAnchor="middle">
               alu2reg={viewData.cu.alu2reg} src={viewData.cu.alu_src}
             </text>
-            <text x={436} y={149} fontSize={9.5} fill="var(--stage-ex)" textAnchor="middle">
+            <text x={450} y={155} fontSize={12} fill="var(--stage-ex)" textAnchor="middle">
               op={ALU_OP_NAMES[viewData.cu.alu_op] ?? 'ADD'}
             </text>
           </g>
@@ -993,34 +1007,34 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           >
             <rect
               x={366}
-              y={198}
-              width={140}
-              height={146}
+              y={196}
+              width={172}
+              height={150}
               rx={4}
               fill="var(--bg-elevated)"
               stroke={viewData.wbBypass ? 'var(--signal-fwd)' : 'var(--border-strong)'}
               strokeWidth={1.6}
             />
-            <text x={436} y={218} fontSize={10} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
+            <text x={452} y={217} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
               BancoDeRegistros
             </text>
-            <text x={376} y={242} fontSize={9.5} fill="var(--text-secondary)">
+            <text x={376} y={243} fontSize={12} fill="var(--text-secondary)">
               rs1=x{viewData.rs1Id}
             </text>
-            <text x={496} y={242} fontSize={9.5} fill="var(--stage-id)" textAnchor="end">
+            <text x={528} y={243} fontSize={12} fill="var(--stage-id)" textAnchor="end">
               {hexShort(viewData.do1Id)}
             </text>
-            <text x={376} y={274} fontSize={9.5} fill="var(--text-secondary)">
+            <text x={376} y={275} fontSize={12} fill="var(--text-secondary)">
               rs2=x{viewData.rs2Id}
             </text>
-            <text x={496} y={274} fontSize={9.5} fill="var(--stage-id)" textAnchor="end">
+            <text x={528} y={275} fontSize={12} fill="var(--stage-id)" textAnchor="end">
               {hexShort(viewData.do2Id)}
             </text>
-            <text x={436} y={310} fontSize={9.5} fill="var(--text-secondary)" textAnchor="middle">
+            <text x={452} y={310} fontSize={12} fill="var(--text-secondary)" textAnchor="middle">
               WB: x{viewData.memWbRd} (we={viewData.memWbWer})
             </text>
             {viewData.wbBypass && (
-              <text x={436} y={330} fontSize={9} fontWeight="700" fill="var(--signal-fwd)" textAnchor="middle">
+              <text x={452} y={332} fontSize={12} fontWeight="700" fill="var(--signal-fwd)" textAnchor="middle">
                 BYPASS WB→ID
               </text>
             )}
@@ -1032,13 +1046,13 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
             onMouseLeave={hideTip}
             className="cursor-pointer"
           >
-            <rect x={366} y={384} width={68} height={48} rx={4} fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth={1.4} />
-            <text x={400} y={404} fontSize={9.5} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">Mux5</text>
-            <text x={400} y={420} fontSize={9} fill="var(--stage-id)" textAnchor="middle">imm_rd={viewData.cu.imm_rd}</text>
+            <rect x={366} y={382} width={74} height={52} rx={4} fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth={1.4} />
+            <text x={403} y={403} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">Mux5</text>
+            <text x={403} y={422} fontSize={12} fill="var(--stage-id)" textAnchor="middle">imm_rd={viewData.cu.imm_rd}</text>
 
-            <rect x={466} y={381} width={104} height={54} rx={4} fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth={1.4} />
-            <text x={518} y={401} fontSize={9.5} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">Sign_Extend</text>
-            <text x={518} y={421} fontSize={9.5} fill="var(--signal-ok)" textAnchor="middle">{viewData.immExtId}</text>
+            <rect x={462} y={380} width={112} height={56} rx={4} fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth={1.4} />
+            <text x={518} y={402} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">Sign_Extend</text>
+            <text x={518} y={423} fontSize={12} fill="var(--signal-ok)" textAnchor="middle">{viewData.immExtId}</text>
           </g>
 
           {/* U10: Orden_Sign_Extend */}
@@ -1047,9 +1061,9 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
             onMouseLeave={hideTip}
             className="cursor-pointer"
           >
-            <rect x={466} y={462} width={104} height={54} rx={4} fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth={1.4} />
-            <text x={518} y={482} fontSize={9} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">Orden_Sign_Ext</text>
-            <text x={518} y={502} fontSize={9.5} fill="var(--text-secondary)" textAnchor="middle">imm_b={viewData.immBId}</text>
+            <rect x={462} y={462} width={122} height={56} rx={4} fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth={1.4} />
+            <text x={523} y={484} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">Orden_Sign_Ext</text>
+            <text x={523} y={505} fontSize={12} fill="var(--text-secondary)" textAnchor="middle">imm_b={viewData.immBId}</text>
           </g>
 
           {/* U11: Hazard_Detection_Unit */}
@@ -1059,22 +1073,22 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
             className="cursor-pointer"
           >
             <rect
-              x={406}
+              x={390}
               y={554}
-              width={196}
-              height={74}
+              width={228}
+              height={76}
               rx={4}
               fill="var(--bg-elevated)"
               stroke={isStall ? 'var(--signal-stall)' : 'var(--border-strong)'}
               strokeWidth={isStall ? 2.2 : 1.4}
             />
-            <text x={504} y={574} fontSize={10} fontWeight="700" fill={isStall ? 'var(--signal-stall)' : 'var(--text-primary)'} textAnchor="middle">
+            <text x={504} y={576} fontSize={12} fontWeight="700" fill={isStall ? 'var(--signal-stall)' : 'var(--text-primary)'} textAnchor="middle">
               Hazard_Detection_Unit
             </text>
-            <text x={504} y={594} fontSize={9.5} fill="var(--text-secondary)" textAnchor="middle">
+            <text x={504} y={597} fontSize={12} fill="var(--text-secondary)" textAnchor="middle">
               pc_wr={viewData.pcWrite} · if_id_wr={viewData.ifIdWrite}
             </text>
-            <text x={504} y={614} fontSize={9.5} fontWeight="700" fill={isStall ? 'var(--signal-stall)' : 'var(--text-muted)'} textAnchor="middle">
+            <text x={504} y={618} fontSize={12} fontWeight="700" fill={isStall ? 'var(--signal-stall)' : 'var(--text-muted)'} textAnchor="middle">
               id_ex_bubble={viewData.idExBubble} {isStall ? '(STALL!)' : ''}
             </text>
           </g>
@@ -1086,35 +1100,35 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
             className="cursor-pointer"
           >
             <polygon
-              points="748,192 796,206 796,266 748,280"
+              points="748,192 800,206 800,266 748,280"
               fill="var(--bg-elevated)"
               stroke={isFwdA ? 'var(--signal-fwd)' : 'var(--border-strong)'}
               strokeWidth={isFwdA ? 2 : 1.4}
             />
-            <text x={772} y={232} fontSize={9} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">MuxA</text>
-            <text x={772} y={248} fontSize={9} fill={isFwdA ? 'var(--signal-fwd)' : 'var(--text-secondary)'} textAnchor="middle">
+            <text x={774} y={232} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">MuxA</text>
+            <text x={774} y={250} fontSize={12} fill={isFwdA ? 'var(--signal-fwd)' : 'var(--text-secondary)'} textAnchor="middle">
               {viewData.forwardA.toString(2).padStart(2, '0')}
             </text>
 
             <polygon
-              points="748,300 796,314 796,374 748,388"
+              points="748,300 800,314 800,374 748,388"
               fill="var(--bg-elevated)"
               stroke={isFwdB ? 'var(--signal-fwd)' : 'var(--border-strong)'}
               strokeWidth={isFwdB ? 2 : 1.4}
             />
-            <text x={772} y={340} fontSize={9} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">MuxB</text>
-            <text x={772} y={356} fontSize={9} fill={isFwdB ? 'var(--signal-fwd)' : 'var(--text-secondary)'} textAnchor="middle">
+            <text x={774} y={340} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">MuxB</text>
+            <text x={774} y={358} fontSize={12} fill={isFwdB ? 'var(--signal-fwd)' : 'var(--text-secondary)'} textAnchor="middle">
               {viewData.forwardB.toString(2).padStart(2, '0')}
             </text>
 
             <polygon
-              points="832,320 872,332 872,384 832,396"
+              points="828,318 876,332 876,386 828,400"
               fill="var(--bg-elevated)"
               stroke="var(--border-strong)"
               strokeWidth={1.4}
             />
-            <text x={852} y={354} fontSize={8.5} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">src</text>
-            <text x={852} y={370} fontSize={9} fill="var(--stage-ex)" textAnchor="middle">s={viewData.idExAluSrc}</text>
+            <text x={852} y={354} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">src</text>
+            <text x={852} y={373} fontSize={12} fill="var(--stage-ex)" textAnchor="middle">s={viewData.idExAluSrc}</text>
           </g>
 
           {/* U17: ALU */}
@@ -1124,21 +1138,21 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
             className="cursor-pointer"
           >
             <polygon
-              points="904,212 990,238 990,320 904,346 904,294 924,279 904,264"
+              points="904,208 996,234 996,324 904,350 904,296 926,279 904,262"
               fill="var(--bg-elevated)"
               stroke="var(--stage-ex)"
               strokeWidth={1.8}
             />
-            <text x={952} y={257} fontSize={11} fontWeight="700" fill="var(--stage-ex)" textAnchor="middle">
+            <text x={956} y={256} fontSize={12} fontWeight="700" fill="var(--stage-ex)" textAnchor="middle">
               ALU
             </text>
-            <text x={952} y={275} fontSize={9.5} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
+            <text x={956} y={275} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
               {viewData.aluOpName}
             </text>
-            <text x={952} y={295} fontSize={9.5} fill="var(--signal-ok)" textAnchor="middle">
+            <text x={956} y={295} fontSize={12} fill="var(--signal-ok)" textAnchor="middle">
               {hexShort(viewData.aluResEx)}
             </text>
-            <text x={952} y={311} fontSize={8.5} fill="var(--text-secondary)" textAnchor="middle">
+            <text x={956} y={313} fontSize={12} fill="var(--text-secondary)" textAnchor="middle">
               res0={viewData.aluRes0}
             </text>
           </g>
@@ -1149,27 +1163,27 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
             onMouseLeave={hideTip}
             className="cursor-pointer"
           >
-            <rect x={904} y={432} width={92} height={56} rx={4} fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth={1.4} />
-            <text x={950} y={452} fontSize={9.5} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">Sumador_PC</text>
-            <text x={950} y={472} fontSize={9.5} fill="var(--text-secondary)" textAnchor="middle">{hexShort(viewData.pcBranchEx)}</text>
+            <rect x={904} y={432} width={104} height={56} rx={4} fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth={1.4} />
+            <text x={956} y={454} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">Sumador_PC</text>
+            <text x={956} y={474} fontSize={12} fill="var(--text-secondary)" textAnchor="middle">{hexShort(viewData.pcBranchEx)}</text>
 
             <rect
               x={904}
               y={514}
-              width={142}
-              height={58}
+              width={152}
+              height={62}
               rx={4}
               fill="var(--bg-elevated)"
               stroke={isFlush ? 'var(--signal-flush)' : 'var(--border-strong)'}
               strokeWidth={isFlush ? 2.2 : 1.4}
             />
-            <text x={975} y={533} fontSize={9.5} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
+            <text x={980} y={534} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
               NOT + Mux1 + AND
             </text>
-            <text x={975} y={550} fontSize={9} fill="var(--text-secondary)" textAnchor="middle">
+            <text x={980} y={552} fontSize={12} fill="var(--text-secondary)" textAnchor="middle">
               br={viewData.idExBranch} neg={viewData.idExBrNeg}
             </text>
-            <text x={975} y={565} fontSize={9.5} fontWeight="700" fill={isFlush ? 'var(--signal-flush)' : 'var(--text-muted)'} textAnchor="middle">
+            <text x={980} y={569} fontSize={12} fontWeight="700" fill={isFlush ? 'var(--signal-flush)' : 'var(--text-muted)'} textAnchor="middle">
               taken={viewData.branchTaken} {isFlush ? '(FLUSH!)' : ''}
             </text>
           </g>
@@ -1181,22 +1195,22 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
             className="cursor-pointer"
           >
             <rect
-              x={748}
+              x={742}
               y={584}
-              width={142}
-              height={62}
+              width={156}
+              height={64}
               rx={4}
               fill="var(--bg-elevated)"
               stroke={isFwdA || isFwdB ? 'var(--signal-fwd)' : 'var(--border-strong)'}
               strokeWidth={isFwdA || isFwdB ? 2 : 1.4}
             />
-            <text x={819} y={604} fontSize={9.5} fontWeight="700" fill={isFwdA || isFwdB ? 'var(--signal-fwd)' : 'var(--text-primary)'} textAnchor="middle">
+            <text x={820} y={604} fontSize={12} fontWeight="700" fill={isFwdA || isFwdB ? 'var(--signal-fwd)' : 'var(--text-primary)'} textAnchor="middle">
               Forwarding_Unit
             </text>
-            <text x={819} y={621} fontSize={9.5} fill="var(--text-secondary)" textAnchor="middle">
+            <text x={820} y={623} fontSize={12} fill="var(--text-secondary)" textAnchor="middle">
               fwdA={viewData.forwardA.toString(2).padStart(2, '0')} · fwdB={viewData.forwardB.toString(2).padStart(2, '0')}
             </text>
-            <text x={819} y={637} fontSize={8.5} fill="var(--text-muted)" textAnchor="middle">
+            <text x={820} y={641} fontSize={12} fill="var(--text-muted)" textAnchor="middle">
               rs1=x{viewData.idExRs1} rs2=x{viewData.idExRs2}
             </text>
           </g>
@@ -1208,28 +1222,28 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
             className="cursor-pointer"
           >
             <rect
-              x={1146}
-              y={232}
-              width={132}
-              height={128}
+              x={1142}
+              y={230}
+              width={140}
+              height={132}
               rx={4}
               fill="var(--bg-elevated)"
               stroke={viewData.exMemWem === 1 ? 'var(--stage-mem)' : 'var(--border-strong)'}
               strokeWidth={1.6}
             />
-            <text x={1212} y={256} fontSize={10.5} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
+            <text x={1212} y={254} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
               Data_Memory
             </text>
-            <text x={1212} y={274} fontSize={8.5} fill="var(--text-muted)" textAnchor="middle">
+            <text x={1212} y={274} fontSize={12} fill="var(--text-muted)" textAnchor="middle">
               RAM 1024×32
             </text>
-            <text x={1212} y={300} fontSize={9.5} fill="var(--text-secondary)" textAnchor="middle">
+            <text x={1212} y={300} fontSize={12} fill="var(--text-secondary)" textAnchor="middle">
               a={hexShort(viewData.exMemAluRes)}
             </text>
-            <text x={1212} y={320} fontSize={9.5} fill="var(--stage-mem)" textAnchor="middle">
+            <text x={1212} y={322} fontSize={12} fill="var(--stage-mem)" textAnchor="middle">
               do={hexShort(viewData.memDo)}
             </text>
-            <text x={1212} y={342} fontSize={9} fill={viewData.exMemWem === 1 ? 'var(--stage-mem)' : 'var(--text-muted)'} textAnchor="middle">
+            <text x={1212} y={346} fontSize={12} fill={viewData.exMemWem === 1 ? 'var(--stage-mem)' : 'var(--text-muted)'} textAnchor="middle">
               we={viewData.exMemWem}
             </text>
           </g>
@@ -1241,15 +1255,15 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
             className="cursor-pointer"
           >
             <polygon
-              points="1392,242 1436,256 1436,320 1392,334"
+              points="1386,238 1440,254 1440,322 1386,338"
               fill="var(--bg-elevated)"
               stroke={viewData.memWbWer === 1 ? 'var(--stage-wb)' : 'var(--border-strong)'}
               strokeWidth={1.6}
             />
-            <text x={1414} y={280} fontSize={9.5} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
+            <text x={1413} y={280} fontSize={12} fontWeight="700" fill="var(--text-primary)" textAnchor="middle">
               MuxWB
             </text>
-            <text x={1414} y={298} fontSize={9} fill="var(--stage-wb)" textAnchor="middle">
+            <text x={1413} y={300} fontSize={12} fill="var(--stage-wb)" textAnchor="middle">
               s={viewData.memWbAlu2Reg}
             </text>
           </g>
@@ -1257,39 +1271,39 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
           {/* Badge de valor WB (colocado encima del bus y=288 sin traslape) */}
           <g>
             <rect
-              x={1444}
-              y={214}
-              width={82}
-              height={34}
+              x={1442}
+              y={210}
+              width={90}
+              height={40}
               rx={4}
               fill="var(--bg-surface)"
               stroke={viewData.memWbWer === 1 && viewData.memWbRd !== 0 ? 'var(--stage-wb)' : 'var(--border-subtle)'}
               strokeWidth={1.1}
             />
-            <text x={1485} y={227} fontSize={8.5} fill="var(--text-muted)" textAnchor="middle">
+            <text x={1487} y={226} fontSize={12} fill="var(--text-muted)" textAnchor="middle">
               wb_data
             </text>
-            <text x={1485} y={241} fontSize={9.5} fontWeight="700" fill="var(--stage-wb)" textAnchor="middle">
+            <text x={1487} y={243} fontSize={12} fontWeight="700" fill="var(--stage-wb)" textAnchor="middle">
               {hexShort(viewData.wbData)}
             </text>
           </g>
 
           {/* Etiquetas en cápsula opaca sobre los 3 buses inferiores (sin traslape) */}
           <g>
-            <rect x={852} y={659} width={174} height={17} rx={3} fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth={0.8} />
-            <text x={939} y={671} fontSize={8.5} fill="var(--signal-fwd)" textAnchor="middle">
+            <rect x={834} y={657} width={210} height={20} rx={3} fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth={0.8} />
+            <text x={939} y={671} fontSize={12} fill="var(--signal-fwd)" textAnchor="middle">
               alu_res_MEM ({hexShort(viewData.exMemAluRes)})
             </text>
           </g>
           <g>
-            <rect x={1138} y={685} width={196} height={17} rx={3} fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth={0.8} />
-            <text x={1236} y={697} fontSize={8.5} fill="var(--stage-wb)" textAnchor="middle">
+            <rect x={1124} y={683} width={224} height={20} rx={3} fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth={0.8} />
+            <text x={1236} y={697} fontSize={12} fill="var(--stage-wb)" textAnchor="middle">
               wb_data ({hexShort(viewData.wbData)}) → x{viewData.memWbRd}
             </text>
           </g>
           <g>
-            <rect x={470} y={711} width={168} height={17} rx={3} fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth={0.8} />
-            <text x={554} y={723} fontSize={8.5} fill={isFlush ? 'var(--signal-flush)' : 'var(--text-secondary)'} textAnchor="middle">
+            <rect x={444} y={709} width={220} height={20} rx={3} fill="var(--bg-surface)" stroke="var(--border-subtle)" strokeWidth={0.8} />
+            <text x={554} y={723} fontSize={12} fill={isFlush ? 'var(--signal-flush)' : 'var(--text-secondary)'} textAnchor="middle">
               PC_branch_EX ({hexShort(viewData.pcBranchEx)})
             </text>
           </g>
@@ -1298,22 +1312,26 @@ export const DatapathSvg: React.FC<Props> = ({ mode, pipeSnap, singleSnap }) => 
         {/* Tooltip flotante */}
         {tooltip && (
           <div
-            className="pointer-events-none absolute z-30 max-w-xs rounded-md border px-3 py-2 text-[11px] shadow-2xl"
+            className="pointer-events-none absolute z-30 max-w-xs rounded-md border px-3 py-2 text-xs shadow-2xl"
             style={{
-              left: Math.max(8, Math.min(tooltip.x, tooltip.containerW - 280)),
+              left: Math.max(8, Math.min(tooltip.x, tooltip.containerW - 296)),
               top:
-                tooltip.y > tooltip.containerH - 135
-                  ? Math.max(12, tooltip.y - 125)
+                tooltip.y > tooltip.containerH - 145
+                  ? Math.max(12, tooltip.y - 135)
                   : Math.max(12, tooltip.y),
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-active)',
               color: 'var(--text-primary)',
+              opacity: tipEntered ? 1 : 0,
+              transform: reduceMotion || tipEntered ? 'scale(1)' : 'scale(0.96)',
+              transformOrigin: 'top left',
+              transition: 'transform 140ms var(--ease-out), opacity 140ms var(--ease-out)',
             }}
           >
-            <div className="font-mono-tech font-bold" style={{ color: 'var(--accent)' }}>
+            <div className="font-mono-tech text-xs font-bold" style={{ color: 'var(--accent)' }}>
               {tooltip.title}
             </div>
-            <div className="font-mono-tech mt-1 space-y-0.5 text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
+            <div className="font-mono-tech mt-1 space-y-0.5 text-xs tabular-nums" style={{ color: 'var(--text-secondary)' }}>
               {tooltip.lines.map((l, i) => (
                 <div key={i}>{l}</div>
               ))}
