@@ -106,15 +106,15 @@ const vhdlLanguage = StreamLanguage.define({
 });
 
 export const edaHighlightStyle = HighlightStyle.define([
-  { tag: tags.keyword, color: 'var(--syn-kw)', fontWeight: '600' },
-  { tag: tags.comment, color: 'var(--syn-com)', fontStyle: 'italic' },
-  { tag: tags.number, color: 'var(--syn-num)' },
-  { tag: tags.string, color: 'var(--syn-str)' },
-  { tag: tags.labelName, color: 'var(--syn-lbl)', fontWeight: '700' },
-  { tag: tags.meta, color: 'var(--signal-flush)' },
-  { tag: tags.variableName, color: 'var(--text-primary)' },
-  { tag: tags.special(tags.variableName), color: 'var(--syn-reg)', fontWeight: '500' },
-  { tag: tags.typeName, color: 'var(--syn-ins)' },
+  { tag: tags.keyword, color: 'var(--scope-syn-kw)', fontWeight: '600' },
+  { tag: tags.comment, color: 'var(--scope-syn-com)', fontStyle: 'italic' },
+  { tag: tags.number, color: 'var(--scope-syn-num)' },
+  { tag: tags.string, color: 'var(--scope-syn-str)' },
+  { tag: tags.labelName, color: 'var(--scope-syn-lbl)', fontWeight: '700' },
+  { tag: tags.meta, color: 'var(--scope-signal-flush)' },
+  { tag: tags.variableName, color: 'var(--scope-text)' },
+  { tag: tags.special(tags.variableName), color: 'var(--scope-syn-reg)', fontWeight: '500' },
+  { tag: tags.typeName, color: 'var(--scope-syn-ins)' },
 ]);
 
 export function getLanguageExtension(lang: EditorLang): Extension[] {

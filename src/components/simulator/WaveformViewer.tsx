@@ -15,16 +15,19 @@ function hexS(v: number): string {
 export const WaveformViewer: React.FC<Props> = ({ samples, selectedCycle, onSelectCycle }) => {
   if (samples.length === 0) {
     return (
-      <div className="font-mono-tech p-4 text-xs" style={{ color: 'var(--text-muted)' }}>
+      <div
+        className="eda-oled-screen font-mono-tech flex h-full items-center p-4 text-xs"
+        style={{ color: 'var(--scope-text-muted)' }}
+      >
         Sin muestras de onda registradas todavía.
       </div>
     );
   }
 
   const shown = samples.slice(0, 60);
-  const labelW = 168;
-  const colW = 84;
-  const rowH = 26;
+  const labelW = 176;
+  const colW = 86;
+  const rowH = 27;
   const headerH = 30;
 
   const signals: Array<{
@@ -36,30 +39,30 @@ export const WaveformViewer: React.FC<Props> = ({ samples, selectedCycle, onSele
     getVal: (s: WaveformSample) => number | string;
     isSpecial?: (s: WaveformSample) => boolean;
   }> = [
-    { name: 'CLK', widthTag: '50MHz', kind: 'clk', color: 'var(--stage-mem)', getVal: () => 1 },
-    { name: 'PC_IF', widthTag: '32b', kind: 'bus', color: 'var(--stage-if)', getVal: (s) => hexS(s.pcIf) },
-    { name: 'Instr_IF', widthTag: '32b', kind: 'bus', color: 'var(--stage-id)', getVal: (s) => hexS(s.instrIf) },
+    { name: 'CLK', widthTag: '50MHz', kind: 'clk', color: 'var(--scope-stage-mem)', getVal: () => 1 },
+    { name: 'PC_IF', widthTag: '32b', kind: 'bus', color: 'var(--scope-stage-if)', getVal: (s) => hexS(s.pcIf) },
+    { name: 'Instr_IF', widthTag: '32b', kind: 'bus', color: 'var(--scope-stage-id)', getVal: (s) => hexS(s.instrIf) },
     {
       name: 'branch_taken',
       widthTag: '1b',
       kind: 'bit',
-      color: 'var(--signal-flush)',
-      fillBg: 'var(--signal-flush-bg)',
+      color: 'var(--scope-signal-flush)',
+      fillBg: 'var(--scope-signal-flush-bg)',
       getVal: (s) => s.branchTaken,
     },
     {
       name: 'id_ex_bubble',
       widthTag: '1b',
       kind: 'bit',
-      color: 'var(--signal-stall)',
-      fillBg: 'var(--signal-stall-bg)',
+      color: 'var(--scope-signal-stall)',
+      fillBg: 'var(--scope-signal-stall-bg)',
       getVal: (s) => s.idExBubble,
     },
     {
       name: 'forward_a',
       widthTag: '2b',
       kind: 'bus',
-      color: 'var(--signal-fwd)',
+      color: 'var(--scope-signal-fwd)',
       getVal: (s) => s.forwardA.toString(2).padStart(2, '0'),
       isSpecial: (s) => s.forwardA !== 0,
     },
@@ -67,37 +70,34 @@ export const WaveformViewer: React.FC<Props> = ({ samples, selectedCycle, onSele
       name: 'forward_b',
       widthTag: '2b',
       kind: 'bus',
-      color: 'var(--signal-fwd)',
+      color: 'var(--scope-signal-fwd)',
       getVal: (s) => s.forwardB.toString(2).padStart(2, '0'),
       isSpecial: (s) => s.forwardB !== 0,
     },
-    { name: 'alu_res_EX', widthTag: '32b', kind: 'bus', color: 'var(--stage-ex)', getVal: (s) => hexS(s.aluResEx) },
-    { name: 'wb_data', widthTag: '32b', kind: 'bus', color: 'var(--stage-wb)', getVal: (s) => hexS(s.wbData) },
+    { name: 'alu_res_EX', widthTag: '32b', kind: 'bus', color: 'var(--scope-stage-ex)', getVal: (s) => hexS(s.aluResEx) },
+    { name: 'wb_data', widthTag: '32b', kind: 'bus', color: 'var(--scope-stage-wb)', getVal: (s) => hexS(s.wbData) },
   ];
 
-  const totalW = labelW + shown.length * colW + 12;
+  const totalW = labelW + shown.length * colW + 14;
   const totalH = headerH + signals.length * rowH + 8;
   const activeIdx = shown.findIndex((s) => s.cycle === selectedCycle);
   const cursorX = activeIdx >= 0 ? labelW + activeIdx * colW : null;
 
   return (
-    <div
-      className="h-full min-h-0 w-full min-w-0 overflow-auto"
-      style={{ backgroundColor: 'var(--bg-editor)' }}
-    >
+    <div className="eda-oled-screen h-full min-h-0 w-full min-w-0 overflow-auto">
       <svg
         width={totalW}
         height={totalH}
-        className="block select-none"
+        className="crt-svg-bloom block select-none"
         style={{ fontFamily: "'IBM Plex Mono', monospace", fontVariantNumeric: 'tabular-nums' }}
       >
         {/* Cabecera de regla temporal: C0 · 0ns, C1 · 20ns... */}
-        <rect x={0} y={0} width={totalW} height={headerH} fill="var(--bg-elevated)" />
-        <line x1={0} y1={headerH} x2={totalW} y2={headerH} stroke="var(--border-subtle)" strokeWidth={1} />
-        <text x={10} y={19} fontSize={12} fontWeight="700" fill="var(--text-secondary)">
-          SEÑAL VHDL
+        <rect x={0} y={0} width={totalW} height={headerH} fill="var(--scope-elevated)" />
+        <line x1={0} y1={headerH} x2={totalW} y2={headerH} stroke="var(--scope-border-strong)" strokeWidth={1} />
+        <text x={12} y={19} fontSize={11.5} fontWeight="700" letterSpacing="0.05em" fill="var(--scope-text-sec)">
+          CANAL VHDL
         </text>
-        <line x1={labelW} y1={0} x2={labelW} y2={totalH} stroke="var(--border-strong)" strokeWidth={1} />
+        <line x1={labelW} y1={0} x2={labelW} y2={totalH} stroke="var(--scope-border-strong)" strokeWidth={1.2} />
 
         {shown.map((s, i) => {
           const x = labelW + i * colW;
@@ -114,22 +114,26 @@ export const WaveformViewer: React.FC<Props> = ({ samples, selectedCycle, onSele
                 y={0}
                 width={colW}
                 height={totalH}
-                fill={active ? 'var(--accent-soft)' : 'transparent'}
+                fill={active ? 'var(--scope-accent-soft)' : 'transparent'}
               />
+              {active && (
+                <rect x={x} y={0} width={colW} height={3} fill="var(--scope-accent)" />
+              )}
               <line
                 x1={x}
                 y1={0}
                 x2={x}
                 y2={totalH}
-                stroke="var(--border-subtle)"
-                strokeWidth={0.8}
+                stroke={active ? 'var(--scope-border-strong)' : 'var(--scope-border)'}
+                strokeWidth={active ? 1.1 : 0.8}
+                strokeDasharray={active ? undefined : '2 3'}
               />
               <text
                 x={x + colW / 2}
-                y={19}
+                y={19.5}
                 fontSize={12}
                 fontWeight={active ? '700' : '500'}
-                fill={active ? 'var(--text-primary)' : 'var(--text-secondary)'}
+                fill={active ? 'var(--scope-text)' : 'var(--scope-text-sec)'}
                 textAnchor="middle"
               >
                 C{s.cycle} · {ns}ns
@@ -141,8 +145,8 @@ export const WaveformViewer: React.FC<Props> = ({ samples, selectedCycle, onSele
         {/* Filas de señales */}
         {signals.map((sig, rowIdx) => {
           const yTop = headerH + rowIdx * rowH;
-          const yLow = yTop + rowH - 4;
-          const yHigh = yTop + 4;
+          const yLow = yTop + rowH - 5;
+          const yHigh = yTop + 5;
           const yMid = yTop + rowH / 2;
 
           return (
@@ -152,20 +156,23 @@ export const WaveformViewer: React.FC<Props> = ({ samples, selectedCycle, onSele
                 y={yTop}
                 width={labelW}
                 height={rowH}
-                fill={rowIdx % 2 === 0 ? 'var(--bg-surface)' : 'var(--bg-editor)'}
+                fill={rowIdx % 2 === 0 ? 'var(--scope-surface)' : 'var(--scope-bg)'}
               />
               <line
                 x1={0}
                 y1={yTop + rowH}
                 x2={totalW}
                 y2={yTop + rowH}
-                stroke="var(--border-subtle)"
-                strokeWidth={0.7}
+                stroke="var(--scope-border)"
+                strokeWidth={0.75}
               />
-              <text x={10} y={yMid + 4} fontSize={12} fontWeight="600" fill="var(--text-primary)">
+
+              {/* Indicador de canal tipo Saleae Logic */}
+              <circle cx={12} cy={yMid} r={3} fill={sig.color} />
+              <text x={22} y={yMid + 4} fontSize={12} fontWeight="600" fill="var(--scope-text)">
                 {sig.name}
               </text>
-              <text x={labelW - 8} y={yMid + 4} fontSize={12} fill="var(--text-muted)" textAnchor="end">
+              <text x={labelW - 8} y={yMid + 4} fontSize={11.5} fill="var(--scope-text-muted)" textAnchor="end">
                 {sig.widthTag}
               </text>
 
@@ -174,13 +181,19 @@ export const WaveformViewer: React.FC<Props> = ({ samples, selectedCycle, onSele
                   const x = labelW + i * colW;
                   const half = colW / 2;
                   return (
-                    <path
-                      key={s.cycle}
-                      d={`M ${x} ${yLow} L ${x} ${yHigh} L ${x + half} ${yHigh} L ${x + half} ${yLow} L ${x + colW} ${yLow}`}
-                      fill="none"
-                      stroke={sig.color}
-                      strokeWidth={1.6}
-                    />
+                    <g key={s.cycle}>
+                      <path
+                        d={`M ${x} ${yLow} L ${x} ${yHigh} L ${x + half} ${yHigh} L ${x + half} ${yLow} L ${x + colW} ${yLow}`}
+                        fill="none"
+                        stroke={sig.color}
+                        strokeWidth={1.9}
+                      />
+                      <polygon
+                        points={`${x - 2.5},${yMid + 1.5} ${x + 2.5},${yMid + 1.5} ${x},${yMid - 3.5}`}
+                        fill={sig.color}
+                        opacity={0.9}
+                      />
+                    </g>
                   );
                 })}
 
@@ -191,6 +204,7 @@ export const WaveformViewer: React.FC<Props> = ({ samples, selectedCycle, onSele
                   const prevVal = i > 0 ? Number(sig.getVal(shown[i - 1])) : val;
                   const y = val === 1 ? yHigh : yLow;
                   const yPrev = prevVal === 1 ? yHigh : yLow;
+                  const edgeChanged = i > 0 && val !== prevVal;
                   return (
                     <g
                       key={s.cycle}
@@ -200,10 +214,13 @@ export const WaveformViewer: React.FC<Props> = ({ samples, selectedCycle, onSele
                       {val === 1 && sig.fillBg && (
                         <rect x={x} y={yHigh} width={colW} height={yLow - yHigh} fill={sig.fillBg} />
                       )}
-                      {i > 0 && val !== prevVal && (
-                        <line x1={x} y1={yPrev} x2={x} y2={y} stroke={sig.color} strokeWidth={1.7} />
+                      {edgeChanged && (
+                        <line x1={x} y1={yPrev} x2={x} y2={y} stroke={sig.color} strokeWidth={2.1} />
                       )}
-                      <line x1={x} y1={y} x2={x + colW} y2={y} stroke={sig.color} strokeWidth={1.7} />
+                      <line x1={x} y1={y} x2={x + colW} y2={y} stroke={sig.color} strokeWidth={2} />
+                      {edgeChanged && (
+                        <circle cx={x} cy={y} r={2.8} fill={sig.color} />
+                      )}
                     </g>
                   );
                 })}
@@ -221,17 +238,16 @@ export const WaveformViewer: React.FC<Props> = ({ samples, selectedCycle, onSele
                     >
                       <polygon
                         points={`${x + 2},${yMid} ${x + 6},${yHigh} ${x + colW - 6},${yHigh} ${x + colW - 2},${yMid} ${x + colW - 6},${yLow} ${x + 6},${yLow}`}
-                        fill={special ? 'var(--signal-fwd-bg)' : 'var(--bg-surface)'}
+                        fill={special ? 'var(--scope-signal-fwd-bg)' : 'var(--scope-surface)'}
                         stroke={sig.color}
-                        strokeWidth={special ? 1.5 : 0.9}
-                        opacity={special ? 1 : 0.92}
+                        strokeWidth={special ? 1.8 : 1.05}
                       />
                       <text
                         x={x + colW / 2}
                         y={yMid + 4}
                         fontSize={12}
                         fontWeight={special ? '700' : '500'}
-                        fill="var(--text-primary)"
+                        fill={special ? sig.color : 'var(--scope-text)'}
                         textAnchor="middle"
                       >
                         {txt}
@@ -243,7 +259,7 @@ export const WaveformViewer: React.FC<Props> = ({ samples, selectedCycle, onSele
           );
         })}
 
-        {/* Cursor nítido del ciclo seleccionado */}
+        {/* Cursor luminoso del ciclo seleccionado */}
         {cursorX !== null && (
           <g className="pointer-events-none">
             <line
@@ -251,12 +267,21 @@ export const WaveformViewer: React.FC<Props> = ({ samples, selectedCycle, onSele
               y1={0}
               x2={cursorX}
               y2={totalH}
-              stroke="var(--accent)"
+              stroke="var(--scope-accent)"
+              strokeWidth={5}
+              opacity={0.22}
+            />
+            <line
+              x1={cursorX}
+              y1={0}
+              x2={cursorX}
+              y2={totalH}
+              stroke="var(--scope-accent)"
               strokeWidth={2}
             />
             <polygon
-              points={`${cursorX - 4},0 ${cursorX + 4},0 ${cursorX},6`}
-              fill="var(--accent)"
+              points={`${cursorX - 5},0 ${cursorX + 5},0 ${cursorX},7`}
+              fill="var(--scope-accent)"
             />
           </g>
         )}

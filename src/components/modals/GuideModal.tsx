@@ -89,11 +89,15 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
                   list: 'beq, bne, blt, bge, bltu, bgeu (evaluados en EX)',
                 },
               ].map((row) => (
-                <div key={row.fmt} className="eda-well p-3">
-                  <div className="font-mono-tech text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                <div
+                  key={row.fmt}
+                  className="eda-oled-screen rounded-md border p-3"
+                  style={{ borderColor: 'var(--scope-border)' }}
+                >
+                  <div className="font-mono-tech text-xs font-semibold" style={{ color: 'var(--scope-text)' }}>
                     {row.fmt}
                   </div>
-                  <div className="font-mono-tech mt-1 text-xs" style={{ color: 'var(--signal-ok)' }}>
+                  <div className="font-mono-tech mt-1 text-xs" style={{ color: 'var(--scope-signal-ok)' }}>
                     {row.list}
                   </div>
                 </div>

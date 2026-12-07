@@ -3,14 +3,45 @@ export type ThemeId = 'dark' | 'light' | 'christmas' | 'crt';
 export interface ThemeMeta {
   id: ThemeId;
   label: string;
+  shortLabel: string;
+  tagline: string;
   isLight: boolean;
+  swatches: readonly [string, string, string];
 }
 
 export const THEMES: readonly ThemeMeta[] = [
-  { id: 'dark', label: 'UTM Ingeniería (Oscuro)', isLight: false },
-  { id: 'light', label: 'Laboratorio Claro', isLight: true },
-  { id: 'christmas', label: 'Navidad', isLight: false },
-  { id: 'crt', label: 'Retro CRT', isLight: false },
+  {
+    id: 'dark',
+    label: 'UTM Ingeniería (Oscuro)',
+    shortLabel: 'UTM Oscuro',
+    tagline: 'Osciloscopio aeroespacial · ámbar y cian',
+    isLight: false,
+    swatches: ['#070B12', '#F59E0B', '#22D3EE'],
+  },
+  {
+    id: 'light',
+    label: 'Laboratorio Claro',
+    shortLabel: 'Lab Claro',
+    tagline: 'Chasis aluminio cálido + pantallas OLED',
+    isLight: true,
+    swatches: ['#EAE6DF', '#EA580C', '#0284C7'],
+  },
+  {
+    id: 'christmas',
+    label: 'Navidad',
+    shortLabel: 'Navidad',
+    tagline: 'Taller navideño pino, oro y carmesí 8-bit',
+    isLight: false,
+    swatches: ['#071A14', '#F5C451', '#E11D48'],
+  },
+  {
+    id: 'crt',
+    label: 'Retro CRT',
+    shortLabel: 'Retro CRT',
+    tagline: 'Fósforo verde P31 + alertas ámbar Tektronix',
+    isLight: false,
+    swatches: ['#030906', '#39FF14', '#FFB000'],
+  },
 ];
 
 export type StageBadgeKind = 'IF' | 'ID' | 'EX' | 'MEM' | 'WB' | 'STALL' | 'FLUSH';

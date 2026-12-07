@@ -29,7 +29,7 @@ const StagePill: React.FC<{ stage: StageBadgeKind }> = ({ stage }) => {
 
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-xs font-bold leading-none tabular-nums"
+      className="inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums"
       style={{
         backgroundColor: sty.bg,
         borderColor: sty.border,
@@ -41,8 +41,8 @@ const StagePill: React.FC<{ stage: StageBadgeKind }> = ({ stage }) => {
     >
       <span
         aria-hidden="true"
-        className="h-1.5 w-1.5 shrink-0 rounded-full"
-        style={{ backgroundColor: sty.color }}
+        className="eda-led h-1.5 w-1.5 shrink-0"
+        style={{ backgroundColor: sty.color, color: sty.color }}
       />
       <span>{stage}</span>
     </span>
@@ -83,7 +83,7 @@ export const ProgramList: React.FC<Props> = ({ program, mode, pipeSnap, singleSn
         <div className="flex items-center gap-2">
           <ListOrdered className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
           <span
-            className="font-mono-tech text-xs font-bold uppercase tracking-wider"
+            className="font-mono-tech crt-glow-text text-xs font-bold uppercase tracking-wider"
             style={{ color: 'var(--text-primary)' }}
           >
             Programa
@@ -100,7 +100,7 @@ export const ProgramList: React.FC<Props> = ({ program, mode, pipeSnap, singleSn
         </span>
       </div>
 
-      <div ref={listRef} className="font-mono-tech min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2 tabular-nums">
+      <div ref={listRef} className="font-mono-tech min-h-0 flex-1 space-y-1 overflow-y-auto p-2 tabular-nums">
         {program.instructions.map((ins, idx) => {
           const pills: StageBadgeKind[] = [];
           if (mode === 'pipelined') {
@@ -133,30 +133,31 @@ export const ProgramList: React.FC<Props> = ({ program, mode, pipeSnap, singleSn
             <div key={`${ins.address}-${idx}`} data-pc={ins.address}>
               {label && (
                 <div
-                  className="px-2 pt-1.5 pb-0.5 text-xs font-semibold"
+                  className="crt-glow-text px-2 pt-1.5 pb-0.5 text-xs font-bold"
                   style={{ color: 'var(--accent)' }}
                 >
                   {label}:
                 </div>
               )}
               <div
-                className="flex min-h-[28px] items-center justify-between gap-2 rounded border px-2 py-1.5 text-xs"
+                className="flex min-h-[28px] items-center justify-between gap-2 rounded border px-2 py-1 text-xs"
                 style={{
                   backgroundColor: primaryStyle ? primaryStyle.bg : 'transparent',
                   borderColor: primaryStyle ? primaryStyle.border : 'transparent',
+                  boxShadow: primaryStyle ? `inset 3px 0 0 ${primaryStyle.color}` : undefined,
                   transition: 'background-color 150ms var(--ease-out), border-color 150ms var(--ease-out)',
                 }}
                 title={`${addrHex}  ${asmText}`}
               >
-                <div className="flex min-w-0 items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2 pl-0.5">
                   <span
-                    className="shrink-0 text-xs"
-                    style={{ color: primaryStyle ? 'var(--text-primary)' : 'var(--text-muted)' }}
+                    className={`shrink-0 text-xs ${primaryStyle ? 'crt-glow-text font-semibold' : ''}`}
+                    style={{ color: primaryStyle ? primaryStyle.color : 'var(--text-muted)' }}
                   >
                     {addrHex}
                   </span>
                   <span
-                    className="truncate font-medium"
+                    className={`truncate ${primaryStyle ? 'font-semibold' : 'font-medium'}`}
                     style={{ color: primaryStyle ? 'var(--text-primary)' : 'var(--text-secondary)' }}
                   >
                     {asmText}
@@ -164,7 +165,7 @@ export const ProgramList: React.FC<Props> = ({ program, mode, pipeSnap, singleSn
                 </div>
 
                 {pills.length > 0 && (
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  <div className="flex shrink-0 items-center gap-1">
                     {pills.map((stage, pIdx) => (
                       <StagePill key={`${stage}-${pIdx}`} stage={stage} />
                     ))}

@@ -7,318 +7,475 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
+/* ============================================================================
+   TEMA 1 — UTM INGENIERÍA (OSCURO): Instrumento Aeroespacial / Osciloscopio Pro
+   ============================================================================ */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-app: #0C0D0F;
-  --bg-surface: #15171B;
-  --bg-elevated: #1D2026;
-  --bg-editor: #0A0B0D;
-  --bg-hover: #262A32;
+  --bg-app: #070B12;
+  --bg-app-ambient:
+    radial-gradient(ellipse 85% 45% at 50% -12%, rgba(34, 211, 238, 0.08) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 40% at 88% 105%, rgba(245, 158, 11, 0.06) 0%, transparent 70%);
+  --bg-surface: #0F1623;
+  --bg-elevated: #162033;
+  --bg-rail-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0) 100%);
+  --bg-editor: #05080F;
+  --bg-hover: #1E2C45;
 
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --border-active: rgba(251, 146, 60, 0.62);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-active: rgba(245, 158, 11, 0.68);
+  --panel-top-edge: rgba(255, 255, 255, 0.08);
 
-  --text-primary: #F3F4F6;
-  --text-secondary: #B4BCC8;
-  --text-muted: #8E98A8;
+  --text-primary: #F1F5F9;
+  --text-secondary: #B8C4D6;
+  --text-muted: #8596B0;
 
-  --accent: #FB923C;
-  --accent-hover: #FDBA74;
-  --accent-soft: rgba(251, 146, 60, 0.15);
-  --accent-fg: #0C0D0F;
+  --accent: #F59E0B;
+  --accent-hover: #FBBF24;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --accent-fg: #070B12;
+  --accent-secondary: #22D3EE;
 
-  --cta-bg: #F97316;
-  --cta-bg-hover: #FB923C;
-  --cta-border: #FDBA74;
-  --cta-text: #0C0D0F;
+  --cta-bg: #F59E0B;
+  --cta-grad: linear-gradient(180deg, #FF9D1A 0%, #E67E00 100%);
+  --cta-bg-hover: #FF9F1C;
+  --cta-border: #FCD34D;
+  --cta-text: #070B12;
 
-  /* Paleta semántica uniforme por etapa del pipeline */
-  --stage-if: #60A5FA;
-  --stage-if-bg: rgba(96, 165, 250, 0.14);
-  --stage-if-border: rgba(96, 165, 250, 0.42);
+  /* Paleta semántica por etapa del pipeline */
+  --stage-if: #38BDF8;
+  --stage-if-bg: rgba(56, 189, 248, 0.14);
+  --stage-if-border: rgba(56, 189, 248, 0.48);
 
-  --stage-id: #C084FC;
-  --stage-id-bg: rgba(192, 132, 252, 0.14);
-  --stage-id-border: rgba(192, 132, 252, 0.42);
+  --stage-id: #A78BFA;
+  --stage-id-bg: rgba(167, 139, 250, 0.15);
+  --stage-id-border: rgba(167, 139, 250, 0.48);
 
-  --stage-ex: #FBBF24;
-  --stage-ex-bg: rgba(251, 191, 36, 0.14);
-  --stage-ex-border: rgba(251, 191, 36, 0.44);
+  --stage-ex: #F59E0B;
+  --stage-ex-bg: rgba(245, 158, 11, 0.16);
+  --stage-ex-border: rgba(245, 158, 11, 0.52);
 
-  --stage-mem: #34D399;
-  --stage-mem-bg: rgba(52, 211, 153, 0.14);
-  --stage-mem-border: rgba(52, 211, 153, 0.42);
+  --stage-mem: #22D3EE;
+  --stage-mem-bg: rgba(34, 211, 238, 0.14);
+  --stage-mem-border: rgba(34, 211, 238, 0.48);
 
-  --stage-wb: #22D3EE;
-  --stage-wb-bg: rgba(34, 211, 238, 0.14);
-  --stage-wb-border: rgba(34, 211, 238, 0.42);
+  --stage-wb: #10B981;
+  --stage-wb-bg: rgba(16, 185, 129, 0.16);
+  --stage-wb-border: rgba(16, 185, 129, 0.52);
 
   /* Alertas de riesgo y señales */
-  --signal-ok: #34D399;
-  --signal-ok-bg: rgba(52, 211, 153, 0.14);
+  --signal-ok: #10B981;
+  --signal-ok-bg: rgba(16, 185, 129, 0.16);
   --signal-fwd: #22D3EE;
-  --signal-fwd-bg: rgba(34, 211, 238, 0.15);
-  --signal-stall: #FBBF24;
-  --signal-stall-bg: rgba(251, 191, 36, 0.16);
-  --signal-stall-border: rgba(251, 191, 36, 0.48);
-  --signal-flush: #FB7185;
-  --signal-flush-bg: rgba(251, 113, 133, 0.16);
-  --signal-flush-border: rgba(251, 113, 133, 0.48);
-  --signal-wire-idle: #2A303C;
+  --signal-fwd-bg: rgba(34, 211, 238, 0.17);
+  --signal-stall: #F59E0B;
+  --signal-stall-bg: rgba(245, 158, 11, 0.18);
+  --signal-stall-border: rgba(245, 158, 11, 0.56);
+  --signal-flush: #F43F5E;
+  --signal-flush-bg: rgba(244, 63, 94, 0.18);
+  --signal-flush-border: rgba(244, 63, 94, 0.58);
+  --signal-wire-idle: #1F2B3F;
 
-  /* Retícula CAD */
-  --cad-grid-minor: rgba(180, 188, 200, 0.045);
-  --cad-grid-major: rgba(180, 188, 200, 0.095);
+  /* Pantallas / Pozos de Osciloscopio (Código, Datapath, Ondas) */
+  --scope-bg: #05080F;
+  --scope-surface: #0C1320;
+  --scope-elevated: #121D30;
+  --scope-border: rgba(148, 163, 184, 0.18);
+  --scope-border-strong: rgba(148, 163, 184, 0.34);
+  --scope-text: #F1F5F9;
+  --scope-text-sec: #B6C5DC;
+  --scope-text-muted: #7F93B0;
+  --scope-dot-minor: rgba(56, 189, 248, 0.13);
+  --scope-dot-major: rgba(245, 158, 11, 0.30);
+  --scope-wire-idle: #1F2D42;
+  --scope-bezel-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(56, 189, 248, 0.08);
+  --scope-hud-bg: rgba(7, 11, 18, 0.92);
 
-  /* Sintaxis CodeMirror */
-  --syn-kw: #C084FC;
-  --syn-ins: #60A5FA;
-  --syn-reg: #34D399;
-  --syn-num: #FBBF24;
-  --syn-lbl: #F3F4F6;
-  --syn-com: #8E98A8;
-  --syn-str: #22D3EE;
+  --scope-stage-if: #38BDF8;
+  --scope-stage-id: #A78BFA;
+  --scope-stage-ex: #F59E0B;
+  --scope-stage-mem: #22D3EE;
+  --scope-stage-wb: #10B981;
+  --scope-signal-ok: #10B981;
+  --scope-signal-fwd: #22D3EE;
+  --scope-signal-stall: #F59E0B;
+  --scope-signal-flush: #F43F5E;
+  --scope-signal-stall-bg: rgba(245, 158, 11, 0.22);
+  --scope-signal-flush-bg: rgba(244, 63, 94, 0.22);
+  --scope-signal-fwd-bg: rgba(34, 211, 238, 0.22);
+  --scope-accent: #F59E0B;
+  --scope-accent-soft: rgba(245, 158, 11, 0.18);
 
-  /* Profundidad y bisel de instrumento */
-  --bevel-top: rgba(255, 255, 255, 0.07);
-  --bevel-bottom: rgba(0, 0, 0, 0.45);
-  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-well: inset 0 1px 3px rgba(0, 0, 0, 0.55);
-  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.32);
-  --shadow-key-active: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+  /* Sintaxis dentro de pantallas OLED/Osciloscopio */
+  --scope-syn-kw: #C084FC;
+  --scope-syn-ins: #38BDF8;
+  --scope-syn-reg: #10B981;
+  --scope-syn-num: #FBBF24;
+  --scope-syn-lbl: #F8FAFC;
+  --scope-syn-com: #7F93B0;
+  --scope-syn-str: #22D3EE;
+
+  /* Profundidad física y biseles */
+  --bevel-top: rgba(255, 255, 255, 0.09);
+  --bevel-bottom: rgba(0, 0, 0, 0.62);
+  --shadow-panel: inset 0 1px 0 var(--panel-top-edge), 0 4px 14px rgba(0, 0, 0, 0.42);
+  --shadow-well: inset 0 2px 6px rgba(0, 0, 0, 0.62);
+  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 2px 0 rgba(0, 0, 0, 0.58), 0 3px 6px rgba(0, 0, 0, 0.34);
+  --shadow-key-active: inset 0 2px 4px rgba(0, 0, 0, 0.68), 0 0 0 rgba(0, 0, 0, 0);
+  --shadow-cta: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 0 #9A4D00, 0 4px 12px rgba(245, 158, 11, 0.25);
+  --led-halo: 0 0 8px currentColor;
 }
 
+/* ============================================================================
+   TEMA 2 — LABORATORIO CLARO: Hardware Industrial Teenage Engineering / Braun
+   Chasis piedra/aluminio cálido + pantallas OLED oscuras incrustadas
+   ============================================================================ */
 [data-theme="light"] {
   color-scheme: light;
-  --bg-app: #E4E7EC;
-  --bg-surface: #F8FAFC;
-  --bg-elevated: #EDF0F5;
-  --bg-editor: #FFFFFF;
-  --bg-hover: #DDE2EA;
+  --bg-app: #EAE6DF;
+  --bg-app-ambient:
+    radial-gradient(ellipse 90% 45% at 50% -10%, rgba(255, 255, 255, 0.55) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 45% at 100% 100%, rgba(20, 22, 25, 0.05) 0%, transparent 70%);
+  --bg-surface: #F7F5F0;
+  --bg-elevated: #ECE8DF;
+  --bg-rail-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%);
+  --bg-editor: #F2EFE9;
+  --bg-hover: #DFDAD0;
 
-  --border-subtle: rgba(15, 23, 42, 0.12);
-  --border-strong: rgba(15, 23, 42, 0.24);
-  --border-active: rgba(174, 54, 10, 0.62);
+  --border-subtle: rgba(20, 22, 25, 0.14);
+  --border-strong: rgba(20, 22, 25, 0.28);
+  --border-active: rgba(234, 88, 12, 0.68);
+  --panel-top-edge: rgba(255, 255, 255, 0.92);
 
-  --text-primary: #0F172A;
-  --text-secondary: #334155;
-  --text-muted: #475569;
+  --text-primary: #141619;
+  --text-secondary: #3E434C;
+  --text-muted: #5C6370;
 
-  --accent: #AE360A;
-  --accent-hover: #9A3412;
-  --accent-soft: rgba(194, 65, 12, 0.11);
+  --accent: #EA580C;
+  --accent-hover: #C2410C;
+  --accent-soft: rgba(234, 88, 12, 0.12);
   --accent-fg: #FFFFFF;
+  --accent-secondary: #0284C7;
 
-  --cta-bg: #C2410C;
-  --cta-bg-hover: #9A3412;
-  --cta-border: #9A3412;
+  --cta-bg: #EA580C;
+  --cta-grad: linear-gradient(180deg, #F97316 0%, #EA580C 100%);
+  --cta-bg-hover: #DC4B08;
+  --cta-border: #C2410C;
   --cta-text: #FFFFFF;
 
-  --stage-if: #1D4ED8;
-  --stage-if-bg: rgba(29, 78, 216, 0.11);
-  --stage-if-border: rgba(29, 78, 216, 0.42);
+  --stage-if: #0284C7;
+  --stage-if-bg: rgba(2, 132, 199, 0.12);
+  --stage-if-border: rgba(2, 132, 199, 0.45);
 
   --stage-id: #6D28D9;
   --stage-id-bg: rgba(109, 40, 217, 0.11);
   --stage-id-border: rgba(109, 40, 217, 0.42);
 
-  --stage-ex: #92400E;
-  --stage-ex-bg: rgba(180, 83, 9, 0.12);
-  --stage-ex-border: rgba(146, 64, 14, 0.42);
+  --stage-ex: #B45309;
+  --stage-ex-bg: rgba(234, 88, 12, 0.13);
+  --stage-ex-border: rgba(180, 83, 9, 0.46);
 
-  --stage-mem: #065F46;
-  --stage-mem-bg: rgba(4, 120, 87, 0.11);
-  --stage-mem-border: rgba(6, 95, 70, 0.42);
+  --stage-mem: #0284C7;
+  --stage-mem-bg: rgba(2, 132, 199, 0.12);
+  --stage-mem-border: rgba(2, 132, 199, 0.46);
 
-  --stage-wb: #155E75;
-  --stage-wb-bg: rgba(14, 116, 144, 0.11);
-  --stage-wb-border: rgba(21, 94, 117, 0.42);
+  --stage-wb: #047857;
+  --stage-wb-bg: rgba(4, 120, 87, 0.12);
+  --stage-wb-border: rgba(4, 120, 87, 0.46);
 
-  --signal-ok: #065F46;
-  --signal-ok-bg: rgba(4, 120, 87, 0.11);
-  --signal-fwd: #155E75;
-  --signal-fwd-bg: rgba(14, 116, 144, 0.11);
-  --signal-stall: #92400E;
-  --signal-stall-bg: rgba(180, 83, 9, 0.12);
-  --signal-stall-border: rgba(146, 64, 14, 0.42);
-  --signal-flush: #9F1239;
-  --signal-flush-bg: rgba(190, 18, 60, 0.11);
-  --signal-flush-border: rgba(159, 18, 57, 0.42);
-  --signal-wire-idle: #C1C7D0;
+  --signal-ok: #047857;
+  --signal-ok-bg: rgba(4, 120, 87, 0.12);
+  --signal-fwd: #0284C7;
+  --signal-fwd-bg: rgba(2, 132, 199, 0.12);
+  --signal-stall: #B45309;
+  --signal-stall-bg: rgba(180, 83, 9, 0.14);
+  --signal-stall-border: rgba(180, 83, 9, 0.48);
+  --signal-flush: #BE123C;
+  --signal-flush-bg: rgba(190, 18, 60, 0.12);
+  --signal-flush-border: rgba(190, 18, 60, 0.48);
+  --signal-wire-idle: #B8B2A6;
 
-  --cad-grid-minor: rgba(15, 23, 42, 0.045);
-  --cad-grid-major: rgba(15, 23, 42, 0.095);
+  /* Pantallas OLED oscuras incrustadas en el chasis claro (Teenage Engineering / Braun) */
+  --scope-bg: #0A0F17;
+  --scope-surface: #121A26;
+  --scope-elevated: #1A2536;
+  --scope-border: rgba(148, 163, 184, 0.20);
+  --scope-border-strong: rgba(148, 163, 184, 0.38);
+  --scope-text: #F8FAFC;
+  --scope-text-sec: #B7C4D6;
+  --scope-text-muted: #8496B0;
+  --scope-dot-minor: rgba(148, 163, 184, 0.16);
+  --scope-dot-major: rgba(249, 115, 22, 0.36);
+  --scope-wire-idle: #263347;
+  --scope-bezel-shadow: inset 0 0 0 2px #202631, inset 0 4px 12px rgba(0, 0, 0, 0.8);
+  --scope-hud-bg: rgba(10, 15, 23, 0.94);
 
-  --syn-kw: #6D28D9;
-  --syn-ins: #1D4ED8;
-  --syn-reg: #065F46;
-  --syn-num: #92400E;
-  --syn-lbl: #0F172A;
-  --syn-com: #475569;
-  --syn-str: #155E75;
+  --scope-stage-if: #38BDF8;
+  --scope-stage-id: #C084FC;
+  --scope-stage-ex: #FB923C;
+  --scope-stage-mem: #22D3EE;
+  --scope-stage-wb: #34D399;
+  --scope-signal-ok: #34D399;
+  --scope-signal-fwd: #38BDF8;
+  --scope-signal-stall: #FBBF24;
+  --scope-signal-flush: #FB7185;
+  --scope-signal-stall-bg: rgba(251, 191, 36, 0.22);
+  --scope-signal-flush-bg: rgba(251, 113, 133, 0.22);
+  --scope-signal-fwd-bg: rgba(56, 189, 248, 0.22);
+  --scope-accent: #F97316;
+  --scope-accent-soft: rgba(249, 115, 22, 0.20);
 
-  --bevel-top: rgba(255, 255, 255, 0.85);
-  --bevel-bottom: rgba(15, 23, 42, 0.12);
-  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(15, 23, 42, 0.08);
-  --shadow-well: inset 0 1px 2px rgba(15, 23, 42, 0.09);
-  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(15, 23, 42, 0.12), 0 1px 1px rgba(15, 23, 42, 0.08);
-  --shadow-key-active: inset 0 1px 2px rgba(15, 23, 42, 0.18);
+  --scope-syn-kw: #C084FC;
+  --scope-syn-ins: #38BDF8;
+  --scope-syn-reg: #34D399;
+  --scope-syn-num: #FBBF24;
+  --scope-syn-lbl: #F8FAFC;
+  --scope-syn-com: #8496B0;
+  --scope-syn-str: #22D3EE;
+
+  --bevel-top: rgba(255, 255, 255, 0.95);
+  --bevel-bottom: rgba(20, 22, 25, 0.22);
+  --shadow-panel: inset 0 1px 0 var(--panel-top-edge), 0 2px 6px rgba(20, 22, 25, 0.08), 0 1px 2px rgba(20, 22, 25, 0.06);
+  --shadow-well: inset 0 2px 4px rgba(20, 22, 25, 0.11);
+  --shadow-key: inset 0 1px 0 #FFFFFF, 0 2px 0 rgba(20, 22, 25, 0.22), 0 3px 6px rgba(20, 22, 25, 0.10);
+  --shadow-key-active: inset 0 2px 3px rgba(20, 22, 25, 0.24), 0 0 0 rgba(20, 22, 25, 0);
+  --shadow-cta: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 2px 0 #9A3412, 0 3px 8px rgba(234, 88, 12, 0.26);
+  --led-halo: 0 0 6px currentColor;
 }
 
+/* ============================================================================
+   TEMA 3 — NAVIDAD: Taller Navideño de Ingeniería (Pino, Escarcha, Oro, Carmesí)
+   ============================================================================ */
 [data-theme="christmas"] {
   color-scheme: dark;
-  --bg-app: #08110D;
-  --bg-surface: #0E1D17;
-  --bg-elevated: #152921;
-  --bg-editor: #060E0A;
-  --bg-hover: #1D382D;
+  --bg-app: #071A14;
+  --bg-app-ambient:
+    radial-gradient(ellipse 80% 42% at 50% -8%, rgba(245, 196, 81, 0.12) 0%, transparent 68%),
+    radial-gradient(ellipse 55% 45% at 12% 102%, rgba(225, 29, 72, 0.10) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 92% 95%, rgba(52, 211, 153, 0.09) 0%, transparent 65%);
+  --bg-surface: #0D2820;
+  --bg-elevated: #12362B;
+  --bg-rail-grad: linear-gradient(180deg, rgba(224, 247, 250, 0.09) 0%, rgba(245, 196, 81, 0.02) 100%);
+  --bg-editor: #05130E;
+  --bg-hover: #19483A;
 
-  --border-subtle: rgba(167, 243, 208, 0.11);
-  --border-strong: rgba(167, 243, 208, 0.22);
-  --border-active: rgba(52, 211, 153, 0.55);
+  --border-subtle: rgba(183, 228, 209, 0.16);
+  --border-strong: rgba(245, 196, 81, 0.34);
+  --border-active: rgba(245, 196, 81, 0.72);
+  --panel-top-edge: rgba(224, 247, 250, 0.22);
 
-  --text-primary: #ECFDF5;
-  --text-secondary: #B0D8C8;
-  --text-muted: #82B09E;
+  --text-primary: #F2FDF7;
+  --text-secondary: #BDE6D4;
+  --text-muted: #82BBA4;
 
-  --accent: #34D399;
-  --accent-hover: #6EE7B7;
-  --accent-soft: rgba(52, 211, 153, 0.15);
-  --accent-fg: #06100C;
+  --accent: #F5C451;
+  --accent-hover: #FDE08D;
+  --accent-soft: rgba(245, 196, 81, 0.17);
+  --accent-fg: #071A14;
+  --accent-secondary: #34D399;
 
-  --cta-bg: #34D399;
-  --cta-bg-hover: #6EE7B7;
-  --cta-border: #6EE7B7;
-  --cta-text: #06100C;
+  --cta-bg: #E11D48;
+  --cta-grad: linear-gradient(180deg, #F43F5E 0%, #BE123C 100%);
+  --cta-bg-hover: #F43F5E;
+  --cta-border: #FDA4AF;
+  --cta-text: #FFFDF7;
 
-  --stage-if: #60A5FA;
-  --stage-if-bg: rgba(96, 165, 250, 0.14);
-  --stage-if-border: rgba(96, 165, 250, 0.42);
+  /* Etapas festivas en dorado, esmeralda, hielo y carmesí */
+  --stage-if: #34D399;
+  --stage-if-bg: rgba(52, 211, 153, 0.16);
+  --stage-if-border: rgba(52, 211, 153, 0.50);
 
-  --stage-id: #C084FC;
-  --stage-id-bg: rgba(192, 132, 252, 0.14);
-  --stage-id-border: rgba(192, 132, 252, 0.42);
+  --stage-id: #F5C451;
+  --stage-id-bg: rgba(245, 196, 81, 0.16);
+  --stage-id-border: rgba(245, 196, 81, 0.52);
 
-  --stage-ex: #FBBF24;
-  --stage-ex-bg: rgba(251, 191, 36, 0.14);
-  --stage-ex-border: rgba(251, 191, 36, 0.44);
+  --stage-ex: #FB7185;
+  --stage-ex-bg: rgba(225, 29, 72, 0.18);
+  --stage-ex-border: rgba(251, 113, 133, 0.55);
 
-  --stage-mem: #34D399;
-  --stage-mem-bg: rgba(52, 211, 153, 0.14);
-  --stage-mem-border: rgba(52, 211, 153, 0.42);
+  --stage-mem: #38BDF8;
+  --stage-mem-bg: rgba(56, 189, 248, 0.15);
+  --stage-mem-border: rgba(56, 189, 248, 0.48);
 
-  --stage-wb: #22D3EE;
-  --stage-wb-bg: rgba(34, 211, 238, 0.14);
-  --stage-wb-border: rgba(34, 211, 238, 0.42);
+  --stage-wb: #34D399;
+  --stage-wb-bg: rgba(52, 211, 153, 0.18);
+  --stage-wb-border: rgba(52, 211, 153, 0.54);
 
   --signal-ok: #34D399;
-  --signal-ok-bg: rgba(52, 211, 153, 0.14);
-  --signal-fwd: #22D3EE;
-  --signal-fwd-bg: rgba(34, 211, 238, 0.15);
-  --signal-stall: #FBBF24;
-  --signal-stall-bg: rgba(251, 191, 36, 0.16);
-  --signal-stall-border: rgba(251, 191, 36, 0.48);
+  --signal-ok-bg: rgba(52, 211, 153, 0.17);
+  --signal-fwd: #F5C451;
+  --signal-fwd-bg: rgba(245, 196, 81, 0.18);
+  --signal-stall: #F5C451;
+  --signal-stall-bg: rgba(245, 196, 81, 0.19);
+  --signal-stall-border: rgba(245, 196, 81, 0.58);
   --signal-flush: #FB7185;
-  --signal-flush-bg: rgba(251, 113, 133, 0.16);
-  --signal-flush-border: rgba(251, 113, 133, 0.48);
-  --signal-wire-idle: #214033;
+  --signal-flush-bg: rgba(225, 29, 72, 0.22);
+  --signal-flush-border: rgba(251, 113, 133, 0.62);
+  --signal-wire-idle: #1C4034;
 
-  --cad-grid-minor: rgba(167, 243, 208, 0.04);
-  --cad-grid-major: rgba(167, 243, 208, 0.09);
+  --scope-bg: #04120E;
+  --scope-surface: #0A2019;
+  --scope-elevated: #103026;
+  --scope-border: rgba(183, 228, 209, 0.18);
+  --scope-border-strong: rgba(245, 196, 81, 0.36);
+  --scope-text: #F2FDF7;
+  --scope-text-sec: #BFE8D6;
+  --scope-text-muted: #82BBA4;
+  --scope-dot-minor: rgba(245, 196, 81, 0.13);
+  --scope-dot-major: rgba(52, 211, 153, 0.30);
+  --scope-wire-idle: #1A3C31;
+  --scope-bezel-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(245, 196, 81, 0.14);
+  --scope-hud-bg: rgba(7, 26, 20, 0.94);
 
-  --syn-kw: #FB7185;
-  --syn-ins: #FBBF24;
-  --syn-reg: #4ADE80;
-  --syn-num: #FDE047;
-  --syn-lbl: #FEF3C7;
-  --syn-com: #82B09E;
-  --syn-str: #22D3EE;
+  --scope-stage-if: #34D399;
+  --scope-stage-id: #F5C451;
+  --scope-stage-ex: #FB7185;
+  --scope-stage-mem: #38BDF8;
+  --scope-stage-wb: #4ADE80;
+  --scope-signal-ok: #34D399;
+  --scope-signal-fwd: #F5C451;
+  --scope-signal-stall: #F5C451;
+  --scope-signal-flush: #F43F5E;
+  --scope-signal-stall-bg: rgba(245, 196, 81, 0.24);
+  --scope-signal-flush-bg: rgba(225, 29, 72, 0.26);
+  --scope-signal-fwd-bg: rgba(245, 196, 81, 0.24);
+  --scope-accent: #F5C451;
+  --scope-accent-soft: rgba(245, 196, 81, 0.20);
 
-  --bevel-top: rgba(255, 255, 255, 0.07);
-  --bevel-bottom: rgba(0, 0, 0, 0.45);
-  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-well: inset 0 1px 3px rgba(0, 0, 0, 0.55);
-  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.32);
-  --shadow-key-active: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+  --scope-syn-kw: #FB7185;
+  --scope-syn-ins: #F5C451;
+  --scope-syn-reg: #34D399;
+  --scope-syn-num: #FDE047;
+  --scope-syn-lbl: #FEF3C7;
+  --scope-syn-com: #7BB59E;
+  --scope-syn-str: #38BDF8;
+
+  --bevel-top: rgba(224, 247, 250, 0.16);
+  --bevel-bottom: rgba(0, 0, 0, 0.56);
+  --shadow-panel: inset 0 1px 0 var(--panel-top-edge), 0 4px 14px rgba(0, 0, 0, 0.44);
+  --shadow-well: inset 0 2px 6px rgba(0, 0, 0, 0.62);
+  --shadow-key: inset 0 1px 0 rgba(224, 247, 250, 0.16), 0 2px 0 rgba(0, 0, 0, 0.55), 0 3px 6px rgba(0, 0, 0, 0.32);
+  --shadow-key-active: inset 0 2px 4px rgba(0, 0, 0, 0.65), 0 0 0 rgba(0, 0, 0, 0);
+  --shadow-cta: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 2px 0 #881337, 0 4px 12px rgba(225, 29, 72, 0.32);
+  --led-halo: 0 0 9px currentColor;
 }
 
+/* ============================================================================
+   TEMA 4 — RETRO CRT: Osciloscopio Tektronix / Terminal de Fósforo P31 Auténtico
+   ============================================================================ */
 [data-theme="crt"] {
   color-scheme: dark;
-  --bg-app: #040805;
-  --bg-surface: #09120B;
-  --bg-elevated: #0F1D13;
-  --bg-editor: #030604;
-  --bg-hover: #172B1D;
+  --bg-app: #030906;
+  --bg-app-ambient:
+    radial-gradient(ellipse 75% 50% at 50% 45%, rgba(57, 255, 20, 0.065) 0%, transparent 72%),
+    radial-gradient(ellipse 60% 40% at 85% 95%, rgba(255, 176, 0, 0.05) 0%, transparent 70%);
+  --bg-surface: #07120C;
+  --bg-elevated: #0B1B12;
+  --bg-rail-grad: linear-gradient(180deg, rgba(57, 255, 20, 0.08) 0%, rgba(57, 255, 20, 0) 100%);
+  --bg-editor: #020604;
+  --bg-hover: #112A1C;
 
-  --border-subtle: rgba(74, 222, 128, 0.15);
-  --border-strong: rgba(74, 222, 128, 0.30);
-  --border-active: rgba(74, 222, 128, 0.58);
+  --border-subtle: rgba(57, 255, 20, 0.20);
+  --border-strong: rgba(57, 255, 20, 0.38);
+  --border-active: rgba(57, 255, 20, 0.78);
+  --panel-top-edge: rgba(57, 255, 20, 0.22);
 
-  --text-primary: #A7F3C0;
-  --text-secondary: #6EE798;
-  --text-muted: #4FB573;
+  --text-primary: #CCFFD5;
+  --text-secondary: #68F283;
+  --text-muted: #46B962;
 
-  --accent: #4ADE80;
-  --accent-hover: #86EFAC;
-  --accent-soft: rgba(74, 222, 128, 0.15);
-  --accent-fg: #040805;
+  --accent: #39FF14;
+  --accent-hover: #7DFF66;
+  --accent-soft: rgba(57, 255, 20, 0.16);
+  --accent-fg: #030906;
+  --accent-secondary: #FFB000;
 
-  --cta-bg: #4ADE80;
-  --cta-bg-hover: #86EFAC;
+  --cta-bg: #22C55E;
+  --cta-grad: linear-gradient(180deg, #39FF14 0%, #16A34A 100%);
+  --cta-bg-hover: #4DFF2E;
   --cta-border: #86EFAC;
-  --cta-text: #040805;
+  --cta-text: #030906;
 
-  --stage-if: #60A5FA;
-  --stage-if-bg: rgba(96, 165, 250, 0.14);
-  --stage-if-border: rgba(96, 165, 250, 0.42);
+  /* Fósforo P31 verde + P3 ámbar retro */
+  --stage-if: #39FF14;
+  --stage-if-bg: rgba(57, 255, 20, 0.13);
+  --stage-if-border: rgba(57, 255, 20, 0.48);
 
-  --stage-id: #C084FC;
-  --stage-id-bg: rgba(192, 132, 252, 0.14);
-  --stage-id-border: rgba(192, 132, 252, 0.42);
+  --stage-id: #7DFF8A;
+  --stage-id-bg: rgba(125, 255, 138, 0.13);
+  --stage-id-border: rgba(125, 255, 138, 0.46);
 
-  --stage-ex: #FBBF24;
-  --stage-ex-bg: rgba(251, 191, 36, 0.14);
-  --stage-ex-border: rgba(251, 191, 36, 0.44);
+  --stage-ex: #FFB000;
+  --stage-ex-bg: rgba(255, 176, 0, 0.16);
+  --stage-ex-border: rgba(255, 176, 0, 0.56);
 
-  --stage-mem: #34D399;
-  --stage-mem-bg: rgba(52, 211, 153, 0.14);
-  --stage-mem-border: rgba(52, 211, 153, 0.42);
+  --stage-mem: #22C55E;
+  --stage-mem-bg: rgba(34, 197, 94, 0.15);
+  --stage-mem-border: rgba(34, 197, 94, 0.50);
 
-  --stage-wb: #22D3EE;
-  --stage-wb-bg: rgba(34, 211, 238, 0.14);
-  --stage-wb-border: rgba(34, 211, 238, 0.42);
+  --stage-wb: #4ADE80;
+  --stage-wb-bg: rgba(74, 222, 128, 0.16);
+  --stage-wb-border: rgba(74, 222, 128, 0.54);
 
-  --signal-ok: #34D399;
-  --signal-ok-bg: rgba(52, 211, 153, 0.14);
-  --signal-fwd: #22D3EE;
-  --signal-fwd-bg: rgba(34, 211, 238, 0.15);
-  --signal-stall: #FBBF24;
-  --signal-stall-bg: rgba(251, 191, 36, 0.16);
-  --signal-stall-border: rgba(251, 191, 36, 0.48);
-  --signal-flush: #FB7185;
-  --signal-flush-bg: rgba(251, 113, 133, 0.16);
-  --signal-flush-border: rgba(251, 113, 133, 0.48);
-  --signal-wire-idle: #193C21;
+  --signal-ok: #39FF14;
+  --signal-ok-bg: rgba(57, 255, 20, 0.15);
+  --signal-fwd: #FFB000;
+  --signal-fwd-bg: rgba(255, 176, 0, 0.18);
+  --signal-stall: #FFB000;
+  --signal-stall-bg: rgba(255, 176, 0, 0.20);
+  --signal-stall-border: rgba(255, 176, 0, 0.62);
+  --signal-flush: #FF5E3A;
+  --signal-flush-bg: rgba(255, 94, 58, 0.20);
+  --signal-flush-border: rgba(255, 94, 58, 0.62);
+  --signal-wire-idle: #11311C;
 
-  --cad-grid-minor: rgba(74, 222, 128, 0.045);
-  --cad-grid-major: rgba(74, 222, 128, 0.10);
+  --scope-bg: #020604;
+  --scope-surface: #06100A;
+  --scope-elevated: #0A1B11;
+  --scope-border: rgba(57, 255, 20, 0.22);
+  --scope-border-strong: rgba(57, 255, 20, 0.42);
+  --scope-text: #CCFFD5;
+  --scope-text-sec: #68F283;
+  --scope-text-muted: #46B962;
+  --scope-dot-minor: rgba(57, 255, 20, 0.16);
+  --scope-dot-major: rgba(255, 176, 0, 0.34);
+  --scope-wire-idle: #12331D;
+  --scope-bezel-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85), inset 0 0 18px rgba(57, 255, 20, 0.06), inset 0 0 0 1px rgba(57, 255, 20, 0.22);
+  --scope-hud-bg: rgba(3, 9, 6, 0.94);
 
-  --syn-kw: #86EFAC;
-  --syn-ins: #4ADE80;
-  --syn-reg: #22D3EE;
-  --syn-num: #FBBF24;
-  --syn-lbl: #DCFCE7;
-  --syn-com: #4FB573;
-  --syn-str: #34D399;
+  --scope-stage-if: #39FF14;
+  --scope-stage-id: #7DFF8A;
+  --scope-stage-ex: #FFB000;
+  --scope-stage-mem: #22C55E;
+  --scope-stage-wb: #4ADE80;
+  --scope-signal-ok: #39FF14;
+  --scope-signal-fwd: #FFB000;
+  --scope-signal-stall: #FFB000;
+  --scope-signal-flush: #FF5E3A;
+  --scope-signal-stall-bg: rgba(255, 176, 0, 0.24);
+  --scope-signal-flush-bg: rgba(255, 94, 58, 0.24);
+  --scope-signal-fwd-bg: rgba(255, 176, 0, 0.24);
+  --scope-accent: #39FF14;
+  --scope-accent-soft: rgba(57, 255, 20, 0.18);
 
-  --bevel-top: rgba(255, 255, 255, 0.07);
-  --bevel-bottom: rgba(0, 0, 0, 0.45);
-  --shadow-panel: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-well: inset 0 1px 3px rgba(0, 0, 0, 0.55);
-  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.32);
-  --shadow-key-active: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+  --scope-syn-kw: #7DFF8A;
+  --scope-syn-ins: #39FF14;
+  --scope-syn-reg: #FFB000;
+  --scope-syn-num: #FFD166;
+  --scope-syn-lbl: #E6FFEB;
+  --scope-syn-com: #46B962;
+  --scope-syn-str: #4ADE80;
+
+  --bevel-top: rgba(57, 255, 20, 0.18);
+  --bevel-bottom: rgba(0, 0, 0, 0.72);
+  --shadow-panel: inset 0 1px 0 var(--panel-top-edge), 0 0 12px rgba(57, 255, 20, 0.06), 0 4px 14px rgba(0, 0, 0, 0.55);
+  --shadow-well: inset 0 2px 8px rgba(0, 0, 0, 0.8), inset 0 0 10px rgba(57, 255, 20, 0.05);
+  --shadow-key: inset 0 1px 0 rgba(57, 255, 20, 0.22), 0 2px 0 rgba(0, 0, 0, 0.75), 0 3px 6px rgba(0, 0, 0, 0.45);
+  --shadow-key-active: inset 0 2px 4px rgba(0, 0, 0, 0.8), 0 0 0 rgba(0, 0, 0, 0);
+  --shadow-cta: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 0 #14532D, 0 0 14px rgba(57, 255, 20, 0.32);
+  --led-halo: 0 0 10px currentColor;
 }
 
 @layer base {
@@ -337,6 +494,7 @@
     padding: 0;
     overflow: hidden;
     background-color: var(--bg-app);
+    background-image: var(--bg-app-ambient);
     color: var(--text-primary);
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
@@ -395,12 +553,13 @@
   .eda-panel {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: 6px;
+    border-radius: 8px;
     box-shadow: var(--shadow-panel);
   }
 
   .eda-rail {
     background-color: var(--bg-elevated);
+    background-image: var(--bg-rail-grad);
     border-color: var(--border-subtle);
     box-shadow: inset 0 1px 0 var(--bevel-top);
   }
@@ -412,14 +571,33 @@
     box-shadow: var(--shadow-well);
   }
 
-  /* Controles táctiles EDA */
+  /* Pantalla OLED / Osciloscopio incrustada (icónica en Laboratorio Claro y profunda en oscuros) */
+  .eda-oled-screen {
+    background-color: var(--scope-bg);
+    color: var(--scope-text);
+    box-shadow: var(--scope-bezel-shadow);
+  }
+
+  /* LED físico con halo */
+  .eda-led {
+    display: inline-block;
+    border-radius: 9999px;
+    box-shadow: var(--led-halo);
+  }
+
+  .eda-led-pulse {
+    animation: ledPulse 1.4s ease-in-out infinite;
+  }
+
+  /* Controles táctiles tipo hardware */
   .eda-select {
     background-color: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
+    background-image: var(--bg-rail-grad);
+    border: 1px solid var(--border-strong);
     color: var(--text-primary);
     border-radius: 6px;
-    box-shadow: inset 0 1px 0 var(--bevel-top);
-    transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    box-shadow: var(--shadow-key);
+    transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
   }
 
   .eda-select:focus:not(:focus-visible) {
@@ -434,44 +612,47 @@
 
   .eda-btn {
     background-color: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
+    background-image: var(--bg-rail-grad);
+    border: 1px solid var(--border-strong);
     color: var(--text-primary);
     border-radius: 6px;
     box-shadow: var(--shadow-key);
     transition:
       background-color 150ms var(--ease-out),
       border-color 150ms var(--ease-out),
-      transform 120ms var(--ease-out),
-      box-shadow 120ms var(--ease-out),
+      transform 110ms var(--ease-out),
+      box-shadow 110ms var(--ease-out),
       opacity 150ms var(--ease-out);
   }
 
   .eda-btn:active:not(:disabled) {
-    transform: scale(0.97);
+    transform: translateY(1.5px) scale(0.975);
     box-shadow: var(--shadow-key-active);
   }
 
   .eda-btn-cta {
     background-color: var(--cta-bg);
+    background-image: var(--cta-grad);
     border: 1px solid var(--cta-border);
     color: var(--cta-text);
     border-radius: 6px;
-    box-shadow: var(--shadow-key);
+    box-shadow: var(--shadow-cta);
     transition:
-      background-color 150ms var(--ease-out),
+      filter 150ms var(--ease-out),
       border-color 150ms var(--ease-out),
-      transform 120ms var(--ease-out),
-      box-shadow 120ms var(--ease-out),
+      transform 110ms var(--ease-out),
+      box-shadow 110ms var(--ease-out),
       opacity 150ms var(--ease-out);
   }
 
   .eda-btn-cta:active:not(:disabled) {
-    transform: scale(0.97);
+    transform: translateY(1.5px) scale(0.975);
     box-shadow: var(--shadow-key-active);
   }
 
   .eda-keycap {
     background-color: var(--bg-elevated);
+    background-image: var(--bg-rail-grad);
     border: 1px solid var(--border-strong);
     color: var(--text-primary);
     border-radius: 6px;
@@ -485,7 +666,7 @@
   }
 
   .eda-keycap:active:not(:disabled) {
-    transform: translateY(1px) scale(0.97);
+    transform: translateY(1.5px) scale(0.97);
     box-shadow: var(--shadow-key-active);
   }
 
@@ -510,38 +691,65 @@
   .eda-card-link {
     background-color: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
-    border-radius: 6px;
+    border-radius: 7px;
     box-shadow: var(--shadow-panel);
-    transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
   }
 
   .eda-wb-flash {
-    animation: wbLatch 220ms var(--ease-out) forwards;
+    animation: wbLatch 340ms var(--ease-out) forwards;
   }
 
   .eda-panel-enter {
-    animation: panelEnter 160ms var(--ease-out) both;
+    animation: panelEnter 170ms var(--ease-out) both;
   }
 
   .eda-modal-enter {
     transform-origin: center;
     animation: modalEnter 180ms var(--ease-out) both;
   }
+
+  /* Guirnalda navideña fina en encabezado */
+  .xmas-bulb {
+    animation: bulbTwinkle 2.4s ease-in-out infinite;
+  }
+
+  /* Mini ecualizador 8-bit Navidad */
+  .xmas-eq-bar {
+    transform-origin: bottom center;
+  }
+
+  .xmas-eq-bar-playing {
+    animation: eqBounce 0.65s ease-in-out infinite alternate;
+  }
+}
+
+/* Brillo fosforescente controlado exclusivamente en tema Retro CRT */
+[data-theme="crt"] .crt-glow-text {
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.36);
+}
+
+[data-theme="crt"] .crt-svg-bloom {
+  filter: drop-shadow(0 0 2.5px rgba(57, 255, 20, 0.30));
+}
+
+[data-theme="christmas"] .eda-panel {
+  border-top-color: rgba(224, 247, 250, 0.24);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .eda-select:hover:not(:disabled) {
-    border-color: var(--border-strong);
+    border-color: var(--border-active);
     background-color: var(--bg-hover);
   }
 
   .eda-btn:hover:not(:disabled) {
     background-color: var(--bg-hover);
-    border-color: var(--border-strong);
+    border-color: var(--border-active);
   }
 
   .eda-btn-cta:hover:not(:disabled) {
-    background-color: var(--cta-bg-hover);
+    filter: brightness(1.08);
   }
 
   .eda-keycap:hover:not(:disabled) {
@@ -556,12 +764,13 @@
   .eda-card-link:hover {
     background-color: var(--bg-hover);
     border-color: var(--border-active);
+    transform: translateY(-1px);
   }
 }
 
 @keyframes wbLatch {
   0% {
-    opacity: 0.34;
+    opacity: 0.48;
   }
   100% {
     opacity: 0;
@@ -599,35 +808,106 @@
   }
 }
 
-/* Animación de flujo en cables SVG activos */
+@keyframes ledPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.88);
+  }
+}
+
+@keyframes bulbTwinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes eqBounce {
+  0% {
+    transform: scaleY(0.25);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+/* Animación de flujo en buses SVG activos */
 @keyframes wireFlow {
   to {
     stroke-dashoffset: -24;
   }
 }
 
-.wire-animated {
-  stroke-dasharray: 6 6;
-  animation: wireFlow 0.8s linear infinite;
+@keyframes wireFlowFast {
+  to {
+    stroke-dashoffset: -28;
+  }
 }
 
-/* Scanlines y viñeta sutiles solo en tema CRT */
+@keyframes hazardBeacon {
+  0%,
+  100% {
+    stroke-opacity: 1;
+    fill-opacity: 0.24;
+  }
+  50% {
+    stroke-opacity: 0.45;
+    fill-opacity: 0.08;
+  }
+}
+
+.wire-animated {
+  stroke-dasharray: 7 5;
+  animation: wireFlow 0.85s linear infinite;
+}
+
+.wire-animated-fast {
+  stroke-dasharray: 9 5;
+  animation: wireFlowFast 0.48s linear infinite;
+}
+
+.hazard-pulse {
+  animation: hazardBeacon 0.95s ease-in-out infinite;
+}
+
+/* Scanlines ultra finas y viñeta curvada CRT */
 .crt-scanlines {
   background: repeating-linear-gradient(
     to bottom,
     rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.20) 3px,
-    rgba(0, 0, 0, 0.20) 4px
+    rgba(0, 0, 0, 0) 1.5px,
+    rgba(0, 0, 0, 0.26) 2px,
+    rgba(0, 0, 0, 0.26) 3px
   );
 }
 
 .crt-vignette {
-  background: radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.36) 100%);
+  background: radial-gradient(
+    ellipse at center,
+    transparent 58%,
+    rgba(0, 12, 4, 0.22) 82%,
+    rgba(0, 0, 0, 0.52) 100%
+  );
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.48), inset 0 0 2px rgba(57, 255, 20, 0.22);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wire-animated {
+  .wire-animated,
+  .wire-animated-fast,
+  .hazard-pulse,
+  .eda-led-pulse,
+  .xmas-bulb,
+  .xmas-eq-bar-playing {
     animation: none;
   }
 

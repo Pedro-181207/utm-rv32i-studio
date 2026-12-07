@@ -40,30 +40,38 @@ export const ThemeEffects: React.FC<Props> = ({ theme }) => {
     resize();
     window.addEventListener('resize', resize);
 
-    const flakes = Array.from({ length: 36 }, () => ({
+    // Copos finos en 2 profundidades con deriva sinusoidal suave (nunca estorban la lectura)
+    const flakes = Array.from({ length: 48 }, (_, i) => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: 0.8 + Math.random() * 0.9,
-      vy: 0.25 + Math.random() * 0.32,
-      vx: (Math.random() - 0.5) * 0.22,
-      alpha: 0.12 + Math.random() * 0.16,
+      r: i % 5 === 0 ? 1.5 + Math.random() * 0.7 : 0.75 + Math.random() * 0.85,
+      vy: 0.24 + Math.random() * 0.36,
+      driftPhase: Math.random() * Math.PI * 2,
+      driftSpeed: 0.008 + Math.random() * 0.012,
+      driftAmp: 0.14 + Math.random() * 0.24,
+      alpha: 0.14 + Math.random() * 0.22,
+      isGoldDust: i % 9 === 0,
     }));
 
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const f of flakes) {
+        f.driftPhase += f.driftSpeed;
         f.y += f.vy;
-        f.x += f.vx;
-        if (f.y > canvas.height) {
+        f.x += Math.sin(f.driftPhase) * f.driftAmp;
+
+        if (f.y > canvas.height + 4) {
           f.y = -4;
           f.x = Math.random() * canvas.width;
         }
-        if (f.x < 0) f.x = canvas.width;
-        if (f.x > canvas.width) f.x = 0;
+        if (f.x < -4) f.x = canvas.width + 4;
+        if (f.x > canvas.width + 4) f.x = -4;
 
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(236, 253, 245, ${f.alpha})`;
+        ctx.fillStyle = f.isGoldDust
+          ? `rgba(245, 196, 81, ${f.alpha * 0.85})`
+          : `rgba(236, 253, 245, ${f.alpha})`;
         ctx.fill();
       }
       animId = window.requestAnimationFrame(render);
@@ -81,7 +89,7 @@ export const ThemeEffects: React.FC<Props> = ({ theme }) => {
     return (
       <canvas
         ref={canvasRef}
-        className="pointer-events-none fixed inset-0 z-50"
+        className="pointer-events-none fixed inset-0 z-40"
         aria-hidden="true"
       />
     );
@@ -89,8 +97,8 @@ export const ThemeEffects: React.FC<Props> = ({ theme }) => {
 
   if (theme === 'crt') {
     return (
-      <div className="pointer-events-none fixed inset-0 z-50" aria-hidden="true">
-        {!reducedMotion && <div className="crt-scanlines absolute inset-0 opacity-25" />}
+      <div className="pointer-events-none fixed inset-0 z-40" aria-hidden="true">
+        {!reducedMotion && <div className="crt-scanlines absolute inset-0 opacity-30" />}
         <div className="crt-vignette absolute inset-0" />
       </div>
     );

@@ -186,6 +186,9 @@ export const StateInspector: React.FC<Props> = ({
     ];
   }, [mode, pipeSnap, singleSnap]);
 
+  const hasRegLatch = lastRegWritten !== null && lastRegWritten !== 0;
+  const hasRamLatch = lastRamWordWritten !== null;
+
   return (
     <aside
       className="eda-panel @container flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden"
@@ -218,76 +221,139 @@ export const StateInspector: React.FC<Props> = ({
 
       {/* Sub-barra de filtros y formato (para Registros y RAM) */}
       {tab !== 'signals' && (
-        <div
-          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-2.5 py-1.5"
-          style={{
-            backgroundColor: 'var(--bg-app)',
-            borderColor: 'var(--border-subtle)',
-          }}
-        >
-          {tab === 'regs' ? (
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setRegFilter('all')}
-                className="cursor-pointer rounded border px-2 py-0.5 text-xs font-medium"
-                style={{
-                  backgroundColor: regFilter === 'all' ? 'var(--accent-soft)' : 'transparent',
-                  borderColor: regFilter === 'all' ? 'var(--border-active)' : 'transparent',
-                  color: regFilter === 'all' ? 'var(--text-primary)' : 'var(--text-secondary)',
-                  transition: 'background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out)',
-                }}
+        <>
+          <div
+            className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-2.5 py-1.5"
+            style={{
+              backgroundColor: 'var(--bg-app)',
+              borderColor: 'var(--border-subtle)',
+            }}
+          >
+            {tab === 'regs' ? (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setRegFilter('all')}
+                  className="cursor-pointer rounded border px-2 py-0.5 text-xs font-medium"
+                  style={{
+                    backgroundColor: regFilter === 'all' ? 'var(--accent-soft)' : 'transparent',
+                    borderColor: regFilter === 'all' ? 'var(--border-active)' : 'transparent',
+                    color: regFilter === 'all' ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    transition: 'background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out)',
+                  }}
+                >
+                  Todos
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRegFilter('modified')}
+                  className="cursor-pointer rounded border px-2 py-0.5 text-xs font-medium tabular-nums"
+                  style={{
+                    backgroundColor: regFilter === 'modified' ? 'var(--accent-soft)' : 'transparent',
+                    borderColor: regFilter === 'modified' ? 'var(--border-active)' : 'transparent',
+                    color: regFilter === 'modified' ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    transition: 'background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out)',
+                  }}
+                >
+                  Mod ({modifiedRegIndices.length})
+                </button>
+              </div>
+            ) : (
+              <label
+                className="flex cursor-pointer items-center gap-1.5 text-xs"
+                style={{ color: 'var(--text-secondary)' }}
               >
-                Todos
-              </button>
-              <button
-                type="button"
-                onClick={() => setRegFilter('modified')}
-                className="cursor-pointer rounded border px-2 py-0.5 text-xs font-medium tabular-nums"
-                style={{
-                  backgroundColor: regFilter === 'modified' ? 'var(--accent-soft)' : 'transparent',
-                  borderColor: regFilter === 'modified' ? 'var(--border-active)' : 'transparent',
-                  color: regFilter === 'modified' ? 'var(--text-primary)' : 'var(--text-secondary)',
-                  transition: 'background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out)',
-                }}
-              >
-                Mod ({modifiedRegIndices.length})
-              </button>
-            </div>
-          ) : (
-            <label
-              className="flex cursor-pointer items-center gap-1.5 text-xs"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              <input
-                type="checkbox"
-                checked={showAllRam}
-                onChange={(e) => setShowAllRam(e.target.checked)}
-                style={{ accentColor: 'var(--accent)' }}
-              />
-              <span>Primeras 64</span>
-            </label>
-          )}
+                <input
+                  type="checkbox"
+                  checked={showAllRam}
+                  onChange={(e) => setShowAllRam(e.target.checked)}
+                  style={{ accentColor: 'var(--accent)' }}
+                />
+                <span>Primeras 64</span>
+              </label>
+            )}
 
-          <div className="font-mono-tech flex items-center gap-0.5 tabular-nums">
-            {(['hex', 'dec', 'signed'] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setFmt(m)}
-                className="cursor-pointer rounded border px-1.5 py-0.5 text-xs font-semibold"
-                style={{
-                  backgroundColor: fmt === m ? 'var(--bg-surface)' : 'transparent',
-                  borderColor: fmt === m ? 'var(--border-active)' : 'transparent',
-                  color: fmt === m ? 'var(--text-primary)' : 'var(--text-secondary)',
-                  transition: 'background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out)',
-                }}
-              >
-                {m === 'hex' ? 'Hex' : m === 'dec' ? 'Dec' : 'Signed'}
-              </button>
-            ))}
+            <div className="font-mono-tech flex items-center gap-0.5 tabular-nums">
+              {(['hex', 'dec', 'signed'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setFmt(m)}
+                  className="cursor-pointer rounded border px-1.5 py-0.5 text-xs font-semibold"
+                  style={{
+                    backgroundColor: fmt === m ? 'var(--bg-surface)' : 'transparent',
+                    borderColor: fmt === m ? 'var(--border-active)' : 'transparent',
+                    color: fmt === m ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    transition: 'background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out)',
+                  }}
+                >
+                  {m === 'hex' ? 'Hex' : m === 'dec' ? 'Dec' : 'Signed'}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+
+          {/* Indicador fijo de último latch WB / MEM (altura constante = cero layout shift) */}
+          <div
+            className="font-mono-tech flex h-7 shrink-0 items-center justify-between gap-2 border-b px-2.5 text-xs tabular-nums"
+            style={{
+              backgroundColor:
+                tab === 'regs'
+                  ? hasRegLatch
+                    ? 'var(--stage-wb-bg)'
+                    : 'var(--bg-editor)'
+                  : hasRamLatch
+                    ? 'var(--stage-mem-bg)'
+                    : 'var(--bg-editor)',
+              borderColor: 'var(--border-subtle)',
+              transition: 'background-color 150ms var(--ease-out)',
+            }}
+          >
+            {tab === 'regs' ? (
+              hasRegLatch ? (
+                <>
+                  <span className="inline-flex min-w-0 items-center gap-1.5 font-bold" style={{ color: 'var(--text-primary)' }}>
+                    <span
+                      aria-hidden="true"
+                      className="eda-led h-2 w-2 shrink-0"
+                      style={{ backgroundColor: 'var(--stage-wb)', color: 'var(--stage-wb)' }}
+                    />
+                    <span className="truncate">
+                      WB · x{lastRegWritten} ({ABI_REG_NAMES[lastRegWritten]})
+                    </span>
+                  </span>
+                  <span className="crt-glow-text shrink-0 font-bold" style={{ color: 'var(--stage-wb)' }}>
+                    {fmtVal(regs[lastRegWritten], fmt)}
+                  </span>
+                </>
+              ) : (
+                <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--text-muted)', opacity: 0.45 }} />
+                  <span>Sin escritura WB en C{activeCycle}</span>
+                </span>
+              )
+            ) : hasRamLatch ? (
+              <>
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-bold" style={{ color: 'var(--text-primary)' }}>
+                  <span
+                    aria-hidden="true"
+                    className="eda-led h-2 w-2 shrink-0"
+                    style={{ backgroundColor: 'var(--stage-mem)', color: 'var(--stage-mem)' }}
+                  />
+                  <span className="truncate">MEM · mem[{lastRamWordWritten}]</span>
+                </span>
+                <span className="crt-glow-text shrink-0 font-bold" style={{ color: 'var(--stage-mem)' }}>
+                  {fmtVal(ram[lastRamWordWritten], fmt)}
+                </span>
+              </>
+            ) : (
+              <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
+                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--text-muted)', opacity: 0.45 }} />
+                <span>Sin escritura RAM en C{activeCycle}</span>
+              </span>
+            )}
+          </div>
+        </>
       )}
 
       {/* Contenido de pestaña */}
@@ -313,6 +379,7 @@ export const StateInspector: React.FC<Props> = ({
                     style={{
                       backgroundColor: written ? 'var(--stage-wb-bg)' : 'transparent',
                       borderColor: written ? 'var(--stage-wb-border)' : 'transparent',
+                      boxShadow: written ? 'inset 3px 0 0 var(--stage-wb)' : undefined,
                       transition: 'background-color 150ms var(--ease-out), border-color 150ms var(--ease-out)',
                     }}
                   >
@@ -323,12 +390,12 @@ export const StateInspector: React.FC<Props> = ({
                         style={{ backgroundColor: 'var(--stage-wb)' }}
                       />
                     )}
-                    <div className="relative z-10 flex min-w-0 items-center gap-1.5">
+                    <div className="relative z-10 flex min-w-0 items-center gap-1.5 pl-0.5">
                       <span
-                        className="w-7 shrink-0 font-semibold"
+                        className="w-7 shrink-0 font-bold"
                         style={{
                           color: written
-                            ? 'var(--text-primary)'
+                            ? 'var(--stage-wb)'
                             : nonZero
                               ? 'var(--text-primary)'
                               : 'var(--text-secondary)',
@@ -338,16 +405,16 @@ export const StateInspector: React.FC<Props> = ({
                       </span>
                       <span
                         className="min-w-0 truncate"
-                        style={{ color: written ? 'var(--text-secondary)' : 'var(--text-muted)' }}
+                        style={{ color: written ? 'var(--text-primary)' : 'var(--text-muted)' }}
                       >
                         {ABI_REG_NAMES[i]}
                       </span>
                     </div>
                     <div className="relative z-10 flex shrink-0 items-center gap-1.5">
-                      <span className="inline-flex w-11 shrink-0 justify-center">
+                      <span className="inline-flex w-14 shrink-0 justify-center">
                         {written && (
                           <span
-                            className="inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-xs font-bold leading-none"
+                            className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-bold leading-none"
                             style={{
                               backgroundColor: 'var(--stage-wb-bg)',
                               borderColor: 'var(--stage-wb-border)',
@@ -356,15 +423,15 @@ export const StateInspector: React.FC<Props> = ({
                           >
                             <span
                               aria-hidden="true"
-                              className="h-1.5 w-1.5 shrink-0 rounded-full"
-                              style={{ backgroundColor: 'var(--stage-wb)' }}
+                              className="eda-led h-1.5 w-1.5 shrink-0"
+                              style={{ backgroundColor: 'var(--stage-wb)', color: 'var(--stage-wb)' }}
                             />
-                            <span>WB</span>
+                            <span>← WB</span>
                           </span>
                         )}
                       </span>
                       <span
-                        className="shrink-0 font-semibold tabular-nums"
+                        className={`shrink-0 tabular-nums ${written ? 'crt-glow-text font-bold' : 'font-semibold'}`}
                         style={{
                           color: written
                             ? 'var(--text-primary)'
@@ -401,6 +468,7 @@ export const StateInspector: React.FC<Props> = ({
                 style={{
                   backgroundColor: written ? 'var(--stage-mem-bg)' : 'transparent',
                   borderColor: written ? 'var(--stage-mem-border)' : 'var(--border-subtle)',
+                  boxShadow: written ? 'inset 3px 0 0 var(--stage-mem)' : undefined,
                   transition: 'background-color 150ms var(--ease-out), border-color 150ms var(--ease-out)',
                 }}
                 title={`mem[${wordIdx}] (${addrHex})${varName ? ` · ${varName}` : ''}`}
@@ -412,8 +480,8 @@ export const StateInspector: React.FC<Props> = ({
                     style={{ backgroundColor: 'var(--stage-mem)' }}
                   />
                 )}
-                <div className="relative z-10 flex min-w-0 items-center gap-1.5">
-                  <span className="shrink-0 font-medium" style={{ color: 'var(--text-primary)' }}>
+                <div className="relative z-10 flex min-w-0 items-center gap-1.5 pl-0.5">
+                  <span className="shrink-0 font-semibold" style={{ color: written ? 'var(--stage-mem)' : 'var(--text-primary)' }}>
                     mem[{wordIdx}]
                   </span>
                   <span className="hidden shrink-0 @[265px]:inline" style={{ color: 'var(--text-muted)' }}>
@@ -421,7 +489,7 @@ export const StateInspector: React.FC<Props> = ({
                   </span>
                   {varName && (
                     <span
-                      className="min-w-0 truncate rounded border px-1.5 py-0.5 text-xs leading-none"
+                      className="min-w-0 truncate rounded border px-1.5 py-0.5 text-[11px] font-semibold leading-none"
                       style={{
                         backgroundColor: 'var(--bg-surface)',
                         borderColor: 'var(--border-subtle)',
@@ -433,10 +501,10 @@ export const StateInspector: React.FC<Props> = ({
                   )}
                 </div>
                 <div className="relative z-10 flex shrink-0 items-center gap-1.5">
-                  <span className="inline-flex w-12 shrink-0 justify-center">
+                  <span className="inline-flex w-14 shrink-0 justify-center">
                     {written && (
                       <span
-                        className="inline-flex items-center gap-1.5 rounded border px-1.5 py-0.5 text-xs font-bold leading-none"
+                        className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-bold leading-none"
                         style={{
                           backgroundColor: 'var(--stage-mem-bg)',
                           borderColor: 'var(--stage-mem-border)',
@@ -445,15 +513,15 @@ export const StateInspector: React.FC<Props> = ({
                       >
                         <span
                           aria-hidden="true"
-                          className="h-1.5 w-1.5 shrink-0 rounded-full"
-                          style={{ backgroundColor: 'var(--stage-mem)' }}
+                          className="eda-led h-1.5 w-1.5 shrink-0"
+                          style={{ backgroundColor: 'var(--stage-mem)', color: 'var(--stage-mem)' }}
                         />
-                        <span>MEM</span>
+                        <span>← MEM</span>
                       </span>
                     )}
                   </span>
                   <span
-                    className="shrink-0 font-semibold tabular-nums"
+                    className={`shrink-0 tabular-nums ${written ? 'crt-glow-text font-bold' : 'font-semibold'}`}
                     style={{
                       color: written
                         ? 'var(--text-primary)'
@@ -484,13 +552,7 @@ export const StateInspector: React.FC<Props> = ({
               >
                 {group.title}
               </div>
-              <div
-                className="divide-y border-y"
-                style={{
-                  backgroundColor: 'var(--bg-editor)',
-                  borderColor: 'var(--border-subtle)',
-                }}
-              >
+              <div className="eda-well divide-y overflow-hidden" style={{ borderColor: 'var(--border-subtle)' }}>
                 {group.items.map((sig) => (
                   <div
                     key={sig.name}
@@ -499,14 +561,14 @@ export const StateInspector: React.FC<Props> = ({
                   >
                     <span style={{ color: 'var(--text-secondary)' }}>{sig.name}</span>
                     <span
-                      className="inline-flex items-center gap-1.5 font-semibold"
+                      className={`inline-flex items-center gap-1.5 font-semibold ${sig.active ? 'crt-glow-text' : ''}`}
                       style={{ color: sig.active ? 'var(--text-primary)' : 'var(--text-muted)' }}
                     >
                       {sig.active && (
                         <span
                           aria-hidden="true"
-                          className="h-1.5 w-1.5 shrink-0 rounded-full"
-                          style={{ backgroundColor: sig.color }}
+                          className="eda-led h-1.5 w-1.5 shrink-0"
+                          style={{ backgroundColor: sig.color, color: sig.color }}
                         />
                       )}
                       <span>{sig.val}</span>

@@ -88,8 +88,8 @@ export const CodeEditor: React.FC<Props> = ({
       EditorView.theme({
         '&': {
           height: '100%',
-          backgroundColor: 'var(--bg-editor)',
-          color: 'var(--text-primary)',
+          backgroundColor: 'var(--scope-bg)',
+          color: 'var(--scope-text)',
           fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
           fontSize: '12.5px',
           fontVariantNumeric: 'tabular-nums',
@@ -106,12 +106,12 @@ export const CodeEditor: React.FC<Props> = ({
         },
         '.cm-content': {
           padding: '8px 0',
-          caretColor: 'var(--accent)',
+          caretColor: 'var(--scope-accent)',
         },
         '.cm-gutters': {
-          backgroundColor: 'var(--bg-surface)',
-          color: 'var(--text-muted)',
-          borderRight: '1px solid var(--border-subtle)',
+          backgroundColor: 'var(--scope-surface)',
+          color: 'var(--scope-text-muted)',
+          borderRight: '1px solid var(--scope-border)',
           minWidth: '44px',
           fontSize: '12px',
           fontVariantNumeric: 'tabular-nums',
@@ -120,33 +120,33 @@ export const CodeEditor: React.FC<Props> = ({
           padding: '0 8px 0 6px',
         },
         '.cm-activeLineGutter': {
-          backgroundColor: 'var(--bg-elevated)',
-          color: 'var(--text-primary)',
+          backgroundColor: 'var(--scope-elevated)',
+          color: 'var(--scope-text)',
         },
         '.cm-activeLine': {
-          backgroundColor: 'rgba(148, 163, 184, 0.07)',
+          backgroundColor: 'rgba(148, 163, 184, 0.08)',
         },
         '.cm-cursor': {
-          borderLeftColor: 'var(--accent)',
+          borderLeftColor: 'var(--scope-accent)',
         },
         '.cm-selectionBackground, ::selection': {
-          backgroundColor: 'var(--accent-soft) !important',
+          backgroundColor: 'var(--scope-accent-soft) !important',
         },
         '.cm-line-error': {
-          backgroundColor: 'var(--signal-flush-bg) !important',
-          boxShadow: 'inset 3px 0 0 var(--signal-flush)',
+          backgroundColor: 'var(--scope-signal-flush-bg) !important',
+          boxShadow: 'inset 3px 0 0 var(--scope-signal-flush)',
         },
         '.cm-line-active': {
-          backgroundColor: 'var(--stage-mem-bg) !important',
-          boxShadow: 'inset 3px 0 0 var(--stage-mem)',
+          backgroundColor: 'rgba(34, 211, 238, 0.16) !important',
+          boxShadow: 'inset 3px 0 0 var(--scope-stage-mem)',
         },
         '.cm-line-hazard-prod': {
-          backgroundColor: 'var(--signal-fwd-bg) !important',
-          boxShadow: 'inset 3px 0 0 var(--signal-fwd)',
+          backgroundColor: 'var(--scope-signal-fwd-bg) !important',
+          boxShadow: 'inset 3px 0 0 var(--scope-signal-fwd)',
         },
         '.cm-line-hazard-cons': {
-          backgroundColor: 'var(--signal-stall-bg) !important',
-          boxShadow: 'inset 3px 0 0 var(--signal-stall)',
+          backgroundColor: 'var(--scope-signal-stall-bg) !important',
+          boxShadow: 'inset 3px 0 0 var(--scope-signal-stall)',
         },
       }),
     [],

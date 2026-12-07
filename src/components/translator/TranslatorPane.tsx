@@ -237,7 +237,7 @@ export const TranslatorPane: React.FC<Props> = ({
           >
             <div className="flex min-w-0 items-center gap-2">
               <span
-                className="font-mono-tech text-xs font-bold uppercase tracking-wider"
+                className="font-mono-tech crt-glow-text text-xs font-bold uppercase tracking-wider"
                 style={{ color: 'var(--text-primary)' }}
               >
                 Entrada
@@ -251,7 +251,11 @@ export const TranslatorPane: React.FC<Props> = ({
                     color: 'var(--text-primary)',
                   }}
                 >
-                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: 'var(--stage-mem)' }} />
+                  <span
+                    aria-hidden="true"
+                    className="eda-led h-1.5 w-1.5 shrink-0"
+                    style={{ backgroundColor: 'var(--stage-mem)', color: 'var(--stage-mem)' }}
+                  />
                   AUTO · {detectedLang.toUpperCase()}
                 </span>
               )}
@@ -306,7 +310,7 @@ export const TranslatorPane: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="eda-well min-h-0 flex-1 overflow-hidden rounded-none border-0">
+          <div className="eda-oled-screen min-h-0 flex-1 overflow-hidden">
             <CodeEditor
               value={sourceCode}
               onChange={onSourceChange}
@@ -358,7 +362,7 @@ export const TranslatorPane: React.FC<Props> = ({
           >
             <div className="flex min-w-0 items-center gap-2">
               <span
-                className="font-mono-tech truncate text-xs font-bold uppercase tracking-wider"
+                className="font-mono-tech crt-glow-text truncate text-xs font-bold uppercase tracking-wider"
                 style={{ color: 'var(--text-primary)' }}
               >
                 Salida · {isaMeta.shortBadge}
@@ -514,7 +518,7 @@ export const TranslatorPane: React.FC<Props> = ({
             </div>
           )}
 
-          <div className="eda-well min-h-0 flex-1 overflow-hidden rounded-none border-0">
+          <div className="eda-oled-screen min-h-0 flex-1 overflow-hidden">
             <CodeEditor
               value={outputText}
               language={outputLang}
@@ -591,8 +595,8 @@ export const TranslatorPane: React.FC<Props> = ({
 
       {/* Panel inferior: Inspector de Bits (32-bit) + Analizador de Riesgos */}
       {isaMeta.supportsBitFormats && (
-        <div className="grid shrink-0 grid-cols-1 gap-2.5 @[840px]:h-[208px] @[840px]:grid-cols-2 @[1440px]:h-[228px]">
-          <div className="min-h-[168px] min-w-0 @[840px]:h-full">
+        <div className="grid shrink-0 grid-cols-1 gap-2.5 @[840px]:h-[234px] @[840px]:grid-cols-2 @[1440px]:h-[252px]">
+          <div className="min-h-[196px] min-w-0 @[840px]:h-full">
             <BitFieldInspector
               instruction={activeInstruction}
               instructions={instructions}
@@ -600,7 +604,7 @@ export const TranslatorPane: React.FC<Props> = ({
               onSelectIndex={setSelectedInsIdx}
             />
           </div>
-          <div className="h-[184px] min-w-0 @[840px]:h-full">
+          <div className="h-[196px] min-w-0 @[840px]:h-full">
             <HazardPanel
               summary={hazardSummary}
               selectedHazardId={selectedHazard?.id ?? null}
