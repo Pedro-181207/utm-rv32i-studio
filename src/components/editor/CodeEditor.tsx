@@ -9,12 +9,18 @@ export interface HighlightLineSpec {
   kind: 'active' | 'error' | 'hazard-prod' | 'hazard-cons';
 }
 
+export interface ScrollTargetSpec {
+  line: number; // 1-based
+  nonce: number;
+}
+
 interface Props {
   value: string;
   onChange?: (val: string) => void;
   language: EditorLang;
   readOnly?: boolean;
   highlights?: HighlightLineSpec[];
+  scrollToLine?: ScrollTargetSpec | null;
   onCtrlEnter?: () => void;
   onLineClick?: (lineNumber: number, lineText: string) => void;
   placeholder?: string;
@@ -63,6 +69,7 @@ export const CodeEditor: React.FC<Props> = ({
   language,
   readOnly = false,
   highlights = [],
+  scrollToLine = null,
   onCtrlEnter,
   onLineClick,
 }) => {
@@ -84,7 +91,8 @@ export const CodeEditor: React.FC<Props> = ({
           backgroundColor: 'var(--bg-editor)',
           color: 'var(--text-primary)',
           fontFamily: "'JetBrains Mono', ui-monospace, monospace",
-          fontSize: '12.5px',
+          fontSize: '12px',
+          fontVariantNumeric: 'tabular-nums',
         },
         '.cm-scroller': {
           overflow: 'auto',
@@ -92,14 +100,14 @@ export const CodeEditor: React.FC<Props> = ({
           lineHeight: '1.55',
         },
         '.cm-content': {
-          padding: '10px 0',
+          padding: '8px 0',
           caretColor: 'var(--accent)',
         },
         '.cm-gutters': {
           backgroundColor: 'var(--bg-surface)',
           color: 'var(--text-muted)',
           borderRight: '1px solid var(--border-subtle)',
-          minWidth: '44px',
+          minWidth: '42px',
         },
         '.cm-activeLineGutter': {
           backgroundColor: 'var(--bg-elevated)',
@@ -112,22 +120,22 @@ export const CodeEditor: React.FC<Props> = ({
           borderLeftColor: 'var(--accent)',
         },
         '.cm-selectionBackground, ::selection': {
-          backgroundColor: 'rgba(245, 158, 11, 0.22) !important',
+          backgroundColor: 'var(--accent-soft) !important',
         },
         '.cm-line-error': {
-          backgroundColor: 'rgba(239, 68, 68, 0.16) !important',
+          backgroundColor: 'var(--signal-flush-bg) !important',
           borderLeft: '3px solid var(--signal-flush)',
         },
         '.cm-line-active': {
-          backgroundColor: 'rgba(16, 185, 129, 0.16) !important',
-          borderLeft: '3px solid var(--signal-ok)',
+          backgroundColor: 'var(--stage-mem-bg) !important',
+          borderLeft: '3px solid var(--stage-mem)',
         },
         '.cm-line-hazard-prod': {
-          backgroundColor: 'rgba(6, 182, 212, 0.15) !important',
+          backgroundColor: 'var(--signal-fwd-bg) !important',
           borderLeft: '3px solid var(--signal-fwd)',
         },
         '.cm-line-hazard-cons': {
-          backgroundColor: 'rgba(234, 179, 8, 0.16) !important',
+          backgroundColor: 'var(--signal-stall-bg) !important',
           borderLeft: '3px solid var(--signal-stall)',
         },
       }),
@@ -206,5 +214,17 @@ export const CodeEditor: React.FC<Props> = ({
     view.dispatch({ effects: setHighlightsEffect.of(highlights) });
   }, [highlights]);
 
-  return <div ref={containerRef} className="h-full w-full overflow-hidden" />;
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !scrollToLine) return;
+    const { line } = scrollToLine;
+    if (line < 1 || line > view.state.doc.lines) return;
+    const lineInfo = view.state.doc.line(line);
+    view.dispatch({
+      selection: { anchor: lineInfo.from },
+      effects: EditorView.scrollIntoView(lineInfo.from, { y: 'center' }),
+    });
+  }, [scrollToLine]);
+
+  return <div ref={containerRef} className="h-full min-h-0 w-full min-w-0 overflow-hidden" />;
 };

@@ -235,7 +235,7 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className="flex h-screen flex-col overflow-hidden"
+      className="flex h-screen w-screen min-w-0 flex-col overflow-hidden"
       style={{ backgroundColor: 'var(--bg-app)', color: 'var(--text-primary)' }}
     >
       <ThemeEffects theme={theme} />
@@ -258,9 +258,9 @@ export const App: React.FC = () => {
         onAudioVolumeChange={handleVolumeChange}
       />
 
-      <main className="min-h-0 flex-1 overflow-hidden">
+      <main className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
         {view === 'translator' && (
-          <div className="h-full overflow-y-auto">
+          <div className="h-full min-h-0 w-full min-w-0 overflow-hidden">
             <TranslatorPane
               isa={isa}
               sourceCode={sourceCode}
@@ -294,12 +294,17 @@ export const App: React.FC = () => {
         )}
 
         {view === 'simulator' && (
-          <SimulatorPane program={activeProgram} />
+          <div className="h-full min-h-0 w-full min-w-0 overflow-hidden">
+            <SimulatorPane program={activeProgram} />
+          </div>
         )}
 
         {view === 'split' && (
-          <div className="grid h-full min-h-0 grid-cols-1 xl:grid-cols-2">
-            <div className="min-h-0 overflow-y-auto border-b xl:border-b-0 xl:border-r" style={{ borderColor: 'var(--border-subtle)' }}>
+          <div className="grid h-full min-h-0 w-full min-w-0 grid-cols-1 overflow-hidden xl:grid-cols-[minmax(380px,40%)_minmax(0,60%)]">
+            <div
+              className="min-h-0 min-w-0 overflow-hidden border-b xl:border-b-0 xl:border-r"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
               <TranslatorPane
                 isa={isa}
                 sourceCode={sourceCode}
@@ -330,8 +335,8 @@ export const App: React.FC = () => {
                 onClear={handleClear}
               />
             </div>
-            <div className="min-h-0 overflow-hidden">
-              <SimulatorPane program={activeProgram} onActivePcChange={setActivePcs} />
+            <div className="min-h-0 min-w-0 overflow-hidden">
+              <SimulatorPane program={activeProgram} onActivePcChange={setActivePcs} compact />
             </div>
           </div>
         )}

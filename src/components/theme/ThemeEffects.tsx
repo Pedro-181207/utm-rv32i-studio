@@ -23,13 +23,13 @@ export const ThemeEffects: React.FC<Props> = ({ theme }) => {
     resize();
     window.addEventListener('resize', resize);
 
-    const flakes = Array.from({ length: 55 }, () => ({
+    const flakes = Array.from({ length: 36 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: 1 + Math.random() * 2.2,
-      vy: 0.35 + Math.random() * 0.75,
-      vx: (Math.random() - 0.5) * 0.35,
-      alpha: 0.25 + Math.random() * 0.45,
+      r: 0.8 + Math.random() * 0.9,
+      vy: 0.25 + Math.random() * 0.32,
+      vx: (Math.random() - 0.5) * 0.22,
+      alpha: 0.12 + Math.random() * 0.16,
     }));
 
     const render = () => {
@@ -46,7 +46,7 @@ export const ThemeEffects: React.FC<Props> = ({ theme }) => {
 
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(254, 243, 199, ${f.alpha})`;
+        ctx.fillStyle = `rgba(236, 253, 245, ${f.alpha})`;
         ctx.fill();
       }
       animId = window.requestAnimationFrame(render);
@@ -71,10 +71,10 @@ export const ThemeEffects: React.FC<Props> = ({ theme }) => {
 
   if (theme === 'crt') {
     return (
-      <div
-        className="crt-scanlines pointer-events-none fixed inset-0 z-50 opacity-50"
-        aria-hidden="true"
-      />
+      <div className="pointer-events-none fixed inset-0 z-50" aria-hidden="true">
+        <div className="crt-scanlines absolute inset-0 opacity-25" />
+        <div className="crt-vignette absolute inset-0" />
+      </div>
     );
   }
 

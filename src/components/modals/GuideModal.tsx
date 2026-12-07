@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ExternalLink, ShieldAlert, Cpu, X } from 'lucide-react';
 
 interface Props {
@@ -7,17 +7,29 @@ interface Props {
 }
 
 export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Guía técnica y emuladores"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div
-        className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded border shadow-2xl"
+        className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border shadow-2xl"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-strong)',
@@ -33,15 +45,14 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
         >
           <div className="flex items-center gap-2">
             <Cpu className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-            <h2 className="text-sm font-bold uppercase tracking-wide">
-              Guía de Arquitectura UTM RV32I & Emuladores Recomendados
+            <h2 className="text-sm font-semibold tracking-tight">
+              Guía de Arquitectura UTM RV32I &amp; Emuladores Recomendados
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded border p-1 hover:opacity-80"
-            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+            className="eda-btn p-1"
             aria-label="Cerrar guía"
           >
             <X className="h-4 w-4" />
@@ -50,8 +61,8 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
 
         <div className="space-y-5 overflow-y-auto p-5 text-xs leading-relaxed">
           {/* Set de Instrucciones UTM */}
-          <section className="space-y-2">
-            <h3 className="font-mono-tech text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
+          <section className="space-y-2.5">
+            <h3 className="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
               1. Set de Instrucciones RV32I — Procesador UTM (Control_Unit.vhd)
             </h3>
             <p style={{ color: 'var(--text-secondary)' }}>
@@ -82,7 +93,7 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
               ].map((row) => (
                 <div
                   key={row.fmt}
-                  className="rounded border p-2.5"
+                  className="rounded-md border p-2.5"
                   style={{
                     backgroundColor: 'var(--bg-elevated)',
                     borderColor: 'var(--border-subtle)',
@@ -100,15 +111,15 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
           </section>
 
           {/* Riesgos en el Pipeline */}
-          <section className="space-y-2">
-            <h3 className="font-mono-tech flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
+          <section className="space-y-2.5">
+            <h3 className="font-mono-tech flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
               <ShieldAlert className="h-3.5 w-3.5" />
               2. Resolución de Riesgos en Hardware (Top.vhd)
             </h3>
             <div className="grid gap-2 md:grid-cols-3">
               <div
-                className="rounded border p-2.5"
-                style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--signal-fwd)' }}
+                className="rounded-md border p-2.5"
+                style={{ backgroundColor: 'var(--signal-fwd-bg)', borderColor: 'var(--stage-wb-border)' }}
               >
                 <div className="font-mono-tech font-bold" style={{ color: 'var(--signal-fwd)' }}>
                   Forwarding Unit (EX→EX / MEM→EX)
@@ -120,8 +131,8 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
                 </p>
               </div>
               <div
-                className="rounded border p-2.5"
-                style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--signal-stall)' }}
+                className="rounded-md border p-2.5"
+                style={{ backgroundColor: 'var(--signal-stall-bg)', borderColor: 'var(--stage-ex-border)' }}
               >
                 <div className="font-mono-tech font-bold" style={{ color: 'var(--signal-stall)' }}>
                   Load-Use Stall (id_ex_bubble=1)
@@ -133,8 +144,8 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
                 </p>
               </div>
               <div
-                className="rounded border p-2.5"
-                style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--signal-flush)' }}
+                className="rounded-md border p-2.5"
+                style={{ backgroundColor: 'var(--signal-flush-bg)', borderColor: 'rgba(244, 63, 94, 0.45)' }}
               >
                 <div className="font-mono-tech font-bold" style={{ color: 'var(--signal-flush)' }}>
                   Branch Flush (branch_taken=1)
@@ -149,8 +160,8 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
           </section>
 
           {/* Emuladores externos */}
-          <section className="space-y-2">
-            <h3 className="font-mono-tech text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
+          <section className="space-y-2.5">
+            <h3 className="font-mono-tech text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
               3. Emuladores Externos para Validar Otras ISAs
             </h3>
             <div className="grid gap-2 md:grid-cols-2">
@@ -185,7 +196,7 @@ export const GuideModal: React.FC<Props> = ({ open, onClose }) => {
                   href={emu.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-start justify-between gap-2 rounded border p-2.5 transition-colors hover:opacity-90"
+                  className="flex items-start justify-between gap-2 rounded-md border p-2.5 transition-colors hover:opacity-90"
                   style={{
                     backgroundColor: 'var(--bg-elevated)',
                     borderColor: 'var(--border-subtle)',
